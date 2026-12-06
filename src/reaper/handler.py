@@ -9,8 +9,9 @@ Only resources that bill by the hour or by the GB are deleted, most expensive
 first. Free resources (VPCs, subnets, security groups, the transit gateway
 itself, customer gateways, S3 buckets) are left for `lab.sh destroy`, except
 where one blocks a billable delete: an endpoint service in front of a load
-balancer goes with it, and an Elastic IP left on a detached network interface
-is disassociated before it is released.
+balancer goes with it, an Elastic IP left on a detached network interface
+is disassociated before it is released, and the forwarding rules that use an
+outbound Resolver endpoint are disassociated and deleted before it.
 
 The reaper never trusts a list alone: the Resource Groups Tagging API keeps
 returning resources for a while after they are deleted, so every resource is
@@ -88,10 +89,15 @@ class Kind:
 class Clients:
     ec2: Any
     elbv2: Any
+    resolver: Any
 
     @classmethod
     def default(cls) -> Clients:
-        return cls(ec2=boto3.client("ec2"), elbv2=boto3.client("elbv2"))
+        return cls(
+            ec2=boto3.client("ec2"),
+            elbv2=boto3.client("elbv2"),
+            resolver=boto3.client("route53resolver"),
+        )
 
 
 def _tags(items: list[dict] | None) -> dict[str, str]:
@@ -253,6 +259,67 @@ def _delete_load_balancer(c: Clients, arn: str) -> None:
     c.elbv2.delete_load_balancer(LoadBalancerArn=arn)
 
 
+def _resolver_endpoints(c: Clients) -> Iterator[Resource]:
+    # The Resolver API takes no tag filter: every endpoint's tags are read.
+    for e in _pages(c.resolver, "list_resolver_endpoints", "ResolverEndpoints"):
+        tags = _tags(c.resolver.list_tags_for_resource(ResourceArn=e["Arn"]).get("Tags"))
+        if _ours(tags):
+            yield Resource(
+                "resolver-endpoint",
+                e["Id"],
+                e["Status"].lower(),
+                tags,
+                _timestamp(e.get("CreationTime")),
+            )
+
+
+def _timestamp(value: Any) -> datetime | None:
+    """The Resolver API gives times as ISO 8601 strings, not datetimes."""
+    if not value or isinstance(value, datetime):
+        return value
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
+def _delete_resolver_endpoint(c: Clients, endpoint_id: str) -> None:
+    """Delete an endpoint once no forwarding rule uses it: AWS refuses to
+    delete an endpoint with rules, or a rule still associated with a VPC.
+    Each pass disassociates what it can and deletes the rules that are free;
+    until every rule is gone the endpoint waits for a later pass."""
+    rules = _pages(
+        c.resolver,
+        "list_resolver_rules",
+        "ResolverRules",
+        Filters=[{"Name": "ResolverEndpointId", "Values": [endpoint_id]}],
+    )
+    busy = []
+    for rule in rules:
+        associations = _rule_associations(c, rule["Id"])
+        for a in associations:
+            if a.get("Status") not in ("DELETING", "DELETED"):
+                c.resolver.disassociate_resolver_rule(VPCId=a["VPCId"], ResolverRuleId=rule["Id"])
+        # Disassociation can finish at once or take a while: look again.
+        if associations and _rule_associations(c, rule["Id"]):
+            busy.append(rule["Id"])
+        elif rule.get("Status") != "DELETING":
+            c.resolver.delete_resolver_rule(ResolverRuleId=rule["Id"])
+    if busy:
+        raise ClientError(
+            {"Error": {"Code": "ResolverRulesStillAssociated"}}, "DeleteResolverEndpoint"
+        )
+    c.resolver.delete_resolver_endpoint(ResolverEndpointId=endpoint_id)
+
+
+def _rule_associations(c: Clients, rule_id: str) -> list[dict]:
+    return list(
+        _pages(
+            c.resolver,
+            "list_resolver_rule_associations",
+            "ResolverRuleAssociations",
+            Filters=[{"Name": "ResolverRuleId", "Values": [rule_id]}],
+        )
+    )
+
+
 def _volumes(c: Clients) -> Iterator[Resource]:
     for v in _pages(c.ec2, "describe_volumes", "Volumes", Filters=TAG_FILTER):
         tags = _tags(v.get("Tags"))
@@ -264,6 +331,13 @@ def _volumes(c: Clients) -> Iterator[Resource]:
 # connection removes its TGW attachment, endpoints go before the NLB they front,
 # NAT gateways and instances before their Elastic IPs.
 KINDS: list[Kind] = [
+    Kind(
+        "resolver-endpoint",  # $0.125/h for each of its addresses
+        _resolver_endpoints,
+        _delete_resolver_endpoint,
+        frozenset({"operational", "action_needed", "auto_recovering"}),
+        frozenset({"creating", "updating", "deleting"}),
+    ),
     Kind(
         "vpn-connection",
         _vpn_connections,

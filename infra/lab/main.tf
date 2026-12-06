@@ -3,6 +3,8 @@
 # M3: a simulated on-premises network joined over a site-to-site VPN with BGP.
 # M4: a consumer VPC that reuses spoke A's range and reaches spoke A's service
 # only through PrivateLink; flow logs from every VPC, queried with Athena.
+# M6: hybrid DNS. A private hosted zone for the AWS hosts, on-prem's zone on
+# the router, and Route 53 Resolver endpoints in the hub between them (dns.tf).
 #
 #   hub      10.0.0.0/16    shared services, NAT, internet gateway
 #   spoke-a  10.1.0.0/16    workload, reachable from on-prem
@@ -31,7 +33,7 @@ locals {
   }
 
   # The milestone this code deploys; the matrix runner runs its rows.
-  stage = "m4"
+  stage = "m6"
 
   # Two zones for the subnets and the TGW attachments, which cost the same
   # either way. Hosts, the NAT gateway and the NAT instance sit in the first

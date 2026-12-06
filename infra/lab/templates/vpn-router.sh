@@ -6,7 +6,7 @@
 #   xfrm2  tunnel 2, standby: lower local-pref in, AS path prepended out
 #
 # It also masquerades on-prem's internet traffic (the test host's SSM) behind
-# its Elastic IP. Rendered by Terraform (vpn.tf); the pre-shared keys are read
+# its Elastic IP, and is on-prem's DNS server (unbound, M6). Rendered by Terraform (vpn.tf); the pre-shared keys are read
 # from SSM Parameter Store at boot and never pass through user data.
 # Configuration is not persisted across a reboot: a lab router lives a session.
 set -euo pipefail
@@ -15,7 +15,7 @@ export DEBIAN_FRONTEND=noninteractive
 
 apt-get update -q
 apt-get install -y -q --no-install-recommends \
-  charon-systemd strongswan-swanctl frr python3-boto3 iptables
+  charon-systemd strongswan-swanctl frr python3-boto3 iptables unbound
 
 # --- forwarding -----------------------------------------------------------------
 # rp_filter off: during a failover, replies can come back on the other tunnel.
@@ -169,6 +169,38 @@ EOF
 chown frr:frr /etc/frr/frr.conf
 systemctl enable frr
 systemctl restart frr
+
+# --- unbound: on-prem's DNS server ----------------------------------------------
+# Authoritative for ${onprem_zone}; forwards ${aws_zone} to the Route 53
+# Resolver inbound endpoint in the hub, over the tunnels. It listens on the
+# router's own address only, beside systemd-resolved's stub on 127.0.0.53.
+# Its queries leave from that address too: otherwise the kernel picks the
+# tunnel interface's 169.254 address, which nothing in AWS routes back.
+cat >/etc/unbound/unbound.conf.d/nwlab.conf <<'EOF'
+server:
+  interface: ${router_ip}
+  outgoing-interface: ${router_ip}
+  do-ip6: no
+  access-control: ${onprem_cidr} allow
+%{ for ip in resolver_outbound_ips ~}
+  access-control: ${ip}/32 allow
+%{ endfor ~}
+  # The lab's zones are unsigned and .internal is not delegated, so DNSSEC
+  # validation would mark every answer under it bogus.
+  domain-insecure: "nwlab.internal."
+  local-zone: "${onprem_zone}." static
+  local-data: "host.${onprem_zone}. 60 IN A ${onprem_host_ip}"
+  local-data: "router.${onprem_zone}. 60 IN A ${router_ip}"
+
+forward-zone:
+  name: "${aws_zone}."
+%{ for ip in resolver_inbound_ips ~}
+  forward-addr: ${ip}
+%{ endfor ~}
+EOF
+unbound-checkconf
+systemctl enable unbound
+systemctl restart unbound
 
 touch /var/lib/nwlab-router-ready
 echo "nwlab router configured"

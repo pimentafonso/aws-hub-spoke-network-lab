@@ -52,6 +52,10 @@ data "aws_iam_policy_document" "reaper" {
       "ec2:DescribeVpcEndpointServiceConfigurations",
       "elasticloadbalancing:DescribeLoadBalancers",
       "elasticloadbalancing:DescribeTags",
+      "route53resolver:ListResolverEndpoints",
+      "route53resolver:ListResolverRules",
+      "route53resolver:ListResolverRuleAssociations",
+      "route53resolver:ListTagsForResource",
     ]
     resources = ["*"]
   }
@@ -93,6 +97,26 @@ data "aws_iam_policy_document" "reaper" {
     sid       = "DeleteOnlyLabLoadBalancers"
     actions   = ["elasticloadbalancing:DeleteLoadBalancer"]
     resources = ["arn:${local.partition}:elasticloadbalancing:${local.region}:${local.account_id}:loadbalancer/*"]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:ResourceTag/Project"
+      values   = [var.project_tag]
+    }
+  }
+
+  # M6: an outbound endpoint goes only after its forwarding rules, which go
+  # only once no VPC is associated with them.
+  statement {
+    sid = "DeleteOnlyLabResolverResources"
+    actions = [
+      "route53resolver:DeleteResolverEndpoint",
+      "route53resolver:DeleteResolverRule",
+      "route53resolver:DisassociateResolverRule",
+    ]
+    resources = [
+      "arn:${local.partition}:route53resolver:${local.region}:${local.account_id}:resolver-endpoint/*",
+      "arn:${local.partition}:route53resolver:${local.region}:${local.account_id}:resolver-rule/*",
+    ]
     condition {
       test     = "StringEquals"
       variable = "aws:ResourceTag/Project"

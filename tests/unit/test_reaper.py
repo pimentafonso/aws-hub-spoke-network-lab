@@ -60,7 +60,11 @@ def aws(monkeypatch):
     monkeypatch.setenv("AWS_ACCESS_KEY_ID", "testing")
     monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "testing")
     with mock_aws():
-        yield Clients(ec2=boto3.client("ec2"), elbv2=boto3.client("elbv2"))
+        yield Clients(
+            ec2=boto3.client("ec2"),
+            elbv2=boto3.client("elbv2"),
+            resolver=boto3.client("route53resolver"),
+        )
 
 
 def build_lab(c, expires=PAST, project=handler.PROJECT):
@@ -114,6 +118,36 @@ def build_lab(c, expires=PAST, project=handler.PROJECT):
         TagSpecifications=spec("vpc-flow-log", tags),
     )
     c.elbv2.create_load_balancer(Name="nwlab-nlb", Type="network", Subnets=[subnet], Tags=tags)
+    outbound_endpoint_with_rule(c, vpc, tags)
+
+
+def outbound_endpoint_with_rule(c, vpc, tags):
+    """An outbound Resolver endpoint whose forwarding rule is associated with
+    the VPC: AWS deletes neither the endpoint nor the rule while it is."""
+    subnets = [
+        c.ec2.create_subnet(VpcId=vpc, CidrBlock=cidr, AvailabilityZone=f"{REGION}{az}")["Subnet"][
+            "SubnetId"
+        ]
+        for cidr, az in (("10.0.10.0/24", "a"), ("10.0.11.0/24", "b"))
+    ]
+    sg = c.ec2.create_security_group(GroupName="resolver", Description="r", VpcId=vpc)["GroupId"]
+    endpoint = c.resolver.create_resolver_endpoint(
+        CreatorRequestId="nwlab-outbound",
+        Direction="OUTBOUND",
+        SecurityGroupIds=[sg],
+        IpAddresses=[{"SubnetId": s} for s in subnets],
+        Tags=tags,
+    )["ResolverEndpoint"]["Id"]
+    rule = c.resolver.create_resolver_rule(
+        CreatorRequestId="nwlab-onprem",
+        RuleType="FORWARD",
+        DomainName="onprem.nwlab.internal",
+        ResolverEndpointId=endpoint,
+        TargetIps=[{"Ip": "172.16.128.10", "Port": 53}],
+        Tags=tags,
+    )["ResolverRule"]["Id"]
+    c.resolver.associate_resolver_rule(ResolverRuleId=rule, VPCId=vpc)
+    return endpoint, rule
 
 
 def kinds(c):
@@ -127,6 +161,7 @@ ALL_KINDS = sorted(
         "instance",
         "load-balancer",
         "nat-gateway",
+        "resolver-endpoint",
         "tgw-vpc-attachment",
         "volume",
         "vpc-endpoint",
@@ -284,6 +319,81 @@ def test_a_service_still_in_use_keeps_its_load_balancer_for_a_later_pass(aws, mo
     assert calls["n"] == 2
     assert report.errors == {}
     assert report.deleted == [{"kind": "load-balancer", "id": lb, "reason": f"expired at {PAST}"}]
+
+
+def _rules(c):
+    return c.resolver.list_resolver_rules()["ResolverRules"]
+
+
+def test_a_resolver_endpoints_rules_go_first(aws):
+    # AWS refuses to delete an outbound endpoint that a rule uses, or a rule
+    # still associated with a VPC (moto models both).
+    vpc = aws.ec2.create_vpc(CidrBlock="10.0.0.0/16")["Vpc"]["VpcId"]
+    endpoint, _ = outbound_endpoint_with_rule(aws, vpc, lab_tags())
+    assert [(r.kind, r.state) for _, r in handler.existing(aws)] == [
+        ("resolver-endpoint", "operational")
+    ]
+    report = run(aws)
+    assert report.deleted == [
+        {"kind": "resolver-endpoint", "id": endpoint, "reason": f"expired at {PAST}"}
+    ]
+    assert _rules(aws) == []
+    assert kinds(aws) == []
+
+
+def test_a_rule_still_disassociating_keeps_its_endpoint_for_a_later_pass(aws, monkeypatch):
+    # Real AWS disassociates asynchronously: the association lingers, DELETING.
+    vpc = aws.ec2.create_vpc(CidrBlock="10.0.0.0/16")["Vpc"]["VpcId"]
+    endpoint, rule = outbound_endpoint_with_rule(aws, vpc, lab_tags())
+    real = aws.resolver.list_resolver_rule_associations
+    calls = {"n": 0}
+
+    def lingering(**kwargs):
+        calls["n"] += 1
+        if calls["n"] == 2:  # still there, on its way out, when looked at again
+            return {
+                "ResolverRuleAssociations": [
+                    {"VPCId": vpc, "ResolverRuleId": rule, "Status": "DELETING"}
+                ]
+            }
+        return real(**kwargs)
+
+    paginator = aws.resolver.get_paginator
+
+    def get_paginator(name):
+        if name != "list_resolver_rule_associations":
+            return paginator(name)
+
+        class Pages:
+            def paginate(self, **kwargs):
+                yield lingering(**kwargs)
+
+        return Pages()
+
+    monkeypatch.setattr(aws.resolver, "get_paginator", get_paginator)
+    report = run(aws)
+    assert calls["n"] == 3  # pass 1: before and after disassociating; pass 2: gone
+    assert report.passes == 2
+    assert report.errors == {}
+    assert [d["id"] for d in report.deleted] == [endpoint]
+    assert _rules(aws) == []
+
+
+def test_resolver_endpoints_of_other_projects_are_never_touched(aws):
+    vpc = aws.ec2.create_vpc(CidrBlock="10.0.0.0/16")["Vpc"]["VpcId"]
+    outbound_endpoint_with_rule(aws, vpc, lab_tags(project="someone-else"))
+    assert run(aws).quiet
+    assert len(_rules(aws)) == 1
+
+
+def test_resolver_times_are_parsed():
+    assert handler._timestamp("2026-12-06T02:33:58.791229+00:00") == datetime(
+        2026, 12, 6, 2, 33, 58, 791229, tzinfo=UTC
+    )
+    assert handler._timestamp("2026-12-06T02:33:58Z") == datetime(
+        2026, 12, 6, 2, 33, 58, tzinfo=UTC
+    )
+    assert handler._timestamp(None) is None
 
 
 class FakeContext:
