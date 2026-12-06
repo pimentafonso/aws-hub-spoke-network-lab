@@ -6,10 +6,10 @@ CIDRs, and an automated connectivity test. Each session deploys it, measures
 it and destroys it.
 
 > **Status:** M0 to M5 are done. M5 ran the whole lab end to end and left it
-> for the TTL reaper, which missed two resources; that is fixed and tested,
-> and the full-lab rerun is due in the next session. Billed figures for 23
-> and 24 November follow when Cost Explorer has them. M6 (hybrid DNS) is
-> optional. Every number here is measured, with how and when. The
+> for the TTL reaper, which missed two resources; after the fix, a full lab
+> left to the reaper on 6 December was cleared in one scheduled run, 15.8 min
+> after expiry. November's bill is final: $1.03 before credits. M6 (hybrid
+> DNS) is optional. Every number here is measured, with how and when. The
 > [write-up](docs/write-up.md) tells the story.
 
 ## What it will show
@@ -58,8 +58,8 @@ Each milestone is one session. Costs are estimates from the AWS Price List
 | M1 | Account root: state, GitHub plan role, boundary, TTL reaper, budget | ~0.5 h | ~$0.01 | done |
 | M2 | VPCs, Transit Gateway segmentation, centralised egress, matrix runner | 0.3 h | ~$0.65 | done; billed with M3, see below |
 | M3 | Site-to-site VPN with BGP, tunnel failover measurement | 0.5 h | ~$0.18 | done; $0.28 billed for M2 and M3 together |
-| M4 | PrivateLink across overlapping CIDRs, flow logs with Athena, Reachability Analyzer | 0.5 h | ~$0.50 | done; bill not in yet |
-| M5 | End-to-end session, safety net test, cost from the bill, write-up | 1.1 h, 2 resources 1.8 h | ~$0.70 | done; reaper missed 2, fixed; bill not in yet |
+| M4 | PrivateLink across overlapping CIDRs, flow logs with Athena, Reachability Analyzer | 0.5 h | ~$0.50 | done; $0.20 billed |
+| M5 | End-to-end session, safety net test, cost from the bill, write-up | 1.1 h, 2 resources 1.8 h | ~$0.70 | done; $0.55 billed; reaper missed 2, fixed |
 | M6 | Optional: hybrid DNS with Route 53 Resolver endpoints | ~1.5 h | ~$1.30 | planned |
 
 ## The connectivity matrix
@@ -143,6 +143,31 @@ shows the same 1 hour, so it is not a tagging gap. And about 0.6 h of public
 IPv4 address time was billed without the lab's tag (about $0.003). Both are
 checked again when the month's bill is final.
 
+**Billed, November 2026 (final).** Cost Explorer, queried on 6 December, no
+longer marks any of it estimated. The lab's tag carried **$1.033** for the
+month before credits, $0.00 after them, and the four session days account
+for all of it:
+
+| Day | Session | Billed (before credits) |
+|---|---|---|
+| 18 Nov | M1, one Elastic IP | $0.002 |
+| 20 Nov | M2 and M3 | $0.279 |
+| 23 Nov | M4 | $0.203 |
+| 24 Nov | M5 | $0.549 |
+
+Neither discrepancy went away in the final bill:
+
+- Transit Gateway attachment-hours: 1, 2 and 4 on the three lab days, about
+  half or less of what the attachments that ran would suggest. The untagged
+  view adds none. On 6 December the lab ran 3 VPC attachments and 1 VPN
+  attachment from 00:49 UTC, which that day's bill can be checked against.
+- Public IPv4 time without the lab's tag: 0.58 h, 0.30 h and 1.04 h. While
+  the lab was up on 6 December, its only public IPv4 addresses were two
+  tagged Elastic IPs (the NAT Gateway's and the VPN router's), so the
+  untagged time is not an address the lab allocates. The likeliest source is
+  the VPN connection's own two outside addresses, which AWS bills as public
+  IPv4; not yet confirmed.
+
 **Measured, 23 November 2026 (M4).** All 19 rows passed on the first run:
 [m4-nat-gateway-2026-11-23T2134Z](docs/results/m4-nat-gateway-2026-11-23T2134Z.md).
 The three new rows are the consumer VPC, which uses spoke A's range:
@@ -168,6 +193,10 @@ and the next run passed 19 of 19:
 script's readiness check now waits for routes, not only Established, and
 resets the sessions once if AWS sends none for 120 s. (The session ran with
 the M4 stage, so its reports carry the `m4-` prefix.)
+
+**Measured, 6 December 2026.** 19 of 19 on the first run, with BGP ready
+before the matrix started, so M5's readiness fix held:
+[m4-nat-gateway-2026-12-06T0104Z](docs/results/m4-nat-gateway-2026-12-06T0104Z.md).
 
 ## Evidence: flow logs and Reachability Analyzer
 
@@ -287,9 +316,40 @@ re-initiates the tunnel. BGP uses AWS's timers: keepalive 10 s, hold 30 s.
   failback did not recur. The strongSwan log meant to explain it came back
   empty in all three runs: the script filtered on a message prefix that
   charon-systemd does not write. The filter now uses the journal field
-  instead, unconfirmed until the next failover run.
+  instead, and on 6 December it captured every run.
 - AWS's telemetry showed tunnel 1 down 43 to 96 s after the cut, and up
   again 32 to 73 s after the restore.
+
+**Measured, 6 December 2026: the slow failback explained and fixed.** Three
+runs as deployed
+([m4-failover-2026-12-06T0117Z](docs/results/m4-failover-2026-12-06T0117Z.md)),
+then three with one router setting changed
+([m4-failover-2026-12-06T0131Z](docs/results/m4-failover-2026-12-06T0131Z.md)):
+
+| Runs | Median outage | BGP up after restore | Lost on failback |
+|---|---|---|---|
+| as deployed | 43.3 s | 4.6, **46.8**, 7.0 s | 0 |
+| `timers connect 5` | 35.3 s | 0.5, 0.9, 0.5 s | 0 |
+
+- The slow failback came back in run 2. The strongSwan log, captured this
+  time, shows IPsec re-established within 0.1 s of the restore in every
+  run, so the delay was not the tunnel.
+- The router's bgpd log
+  ([m4-failover-2026-12-06-bgpd.log](docs/results/m4-failover-2026-12-06-bgpd.log))
+  does explain it. In run 2 the session came up 121.0 s after it went down,
+  which is FRR's default connect-retry timer of 120 s. In runs 1 and 3 it
+  came up 74 and 78 s after going down, sooner than the timer: the session
+  table showed the router on port 179, so AWS had opened it. When AWS
+  reopens the session first, failback is quick; when it does not, the router
+  waits out its own 120 s.
+- `neighbor ... timers connect 5` makes the router retry every 5 s. Set live
+  on the router at 01:18:43 UTC, it brought BGP back within 0.9 s in all
+  three runs. It is now in the router's configuration
+  ([vpn-router.sh](infra/lab/templates/vpn-router.sh)), not yet deployed
+  from there.
+- The second set's median outage was 8 s shorter. The connect timer acts
+  only after the restore, so I do not attribute that to it; over nine runs
+  the outage is 33.3 to 45.8 s.
 
 ## Cost control
 
@@ -351,9 +411,27 @@ recreated both cases, an NLB behind an endpoint service and an Elastic IP on
 a detached interface, both expired: one reaper invocation deleted both in a
 single 7 s pass
 ([reaper-targeted-2026-11-24T0249Z](docs/results/reaper-targeted-2026-11-24T0249Z.md)).
-A full lab cleared by the scheduled reaper alone is still to be shown, in the
-next session. The two resources ran about 50 minutes longer than intended,
-about $0.03.
+The two resources ran about 50 minutes longer than intended, about $0.03.
+
+**Measured, 6 December 2026: the full-lab test again, passed.** The lab was
+deployed with `ExpiresAt` 01:48:07 UTC and left to the reaper, with the same
+watcher
+([reaper-full-lab-2026-12-06T0148Z](docs/results/reaper-full-lab-2026-12-06T0148Z.md)):
+
+| Time (UTC) | Billable resources | Event |
+|---|---|---|
+| 01:48:07 | 29 | expiry |
+| 02:00:33 | 29 | first reaper run after expiry starts |
+| 02:00:44 | 22 | the NLB, flow logs and VPN connection gone |
+| 02:03:09 | | run ends after 8 passes: 23 deleted, nothing remaining, one harmless error |
+| 02:03:54 | 0 | 15.8 min after expiry |
+
+One scheduled run deleted everything, including the NLB behind the endpoint
+service and the router's Elastic IP. The volumes went with their instances;
+the one error was a volume already gone when the reaper reached it. The
+15.8 minutes were 12.4 waiting for the schedule and 2.6 deleting, with the
+last VPC endpoint finishing its own deletion 45 s after the run. Afterwards
+`lab.sh destroy` removed the 268 free resources left in Terraform's state.
 
 **Session, 24 November 2026 (M5).**
 
