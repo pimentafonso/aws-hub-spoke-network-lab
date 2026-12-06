@@ -1,0 +1,27 @@
+# bgpd log from the on-prem router, journalctl -t bgpd, 01:04:50 to 01:31:20 UTC, 6 December 2026
+# 'timers connect 5' was set on both neighbours at 01:18:43, between the 0117Z and 0131Z failover runs
+2026-12-06T01:05:53.444423+00:00 router bgpd[2138]: [HZN6M-XRM1G] %NOTIFICATION: sent to neighbor 169.254.10.1 4/0 (Hold Timer Expired) 0 bytes
+2026-12-06T01:05:53.444434+00:00 router bgpd[2138]: [PXVXG-TFNNT] %ADJCHANGE: neighbor 169.254.10.1(Unknown) in vrf default Down BGP Notification send
+2026-12-06T01:07:07.273592+00:00 router bgpd[2138]: [N9HHH-F8H1M] %ADJCHANGE: neighbor 169.254.10.1(Unknown) in vrf default Up
+2026-12-06T01:07:08.274580+00:00 router bgpd[2138]: [M59KS-A3ZXZ] bgp_update_receive: rcvd End-of-RIB for IPv4 Unicast from 169.254.10.1 in vrf default
+2026-12-06T01:10:07.277951+00:00 router bgpd[2138]: [HZN6M-XRM1G] %NOTIFICATION: sent to neighbor 169.254.10.1 4/0 (Hold Timer Expired) 0 bytes
+2026-12-06T01:10:07.277964+00:00 router bgpd[2138]: [PXVXG-TFNNT] %ADJCHANGE: neighbor 169.254.10.1(Unknown) in vrf default Down BGP Notification send
+2026-12-06T01:12:08.299179+00:00 router bgpd[2138]: [N9HHH-F8H1M] %ADJCHANGE: neighbor 169.254.10.1(Unknown) in vrf default Up
+2026-12-06T01:12:09.302020+00:00 router bgpd[2138]: [M59KS-A3ZXZ] bgp_update_receive: rcvd End-of-RIB for IPv4 Unicast from 169.254.10.1 in vrf default
+2026-12-06T01:14:28.301989+00:00 router bgpd[2138]: [HZN6M-XRM1G] %NOTIFICATION: sent to neighbor 169.254.10.1 4/0 (Hold Timer Expired) 0 bytes
+2026-12-06T01:14:28.302002+00:00 router bgpd[2138]: [PXVXG-TFNNT] %ADJCHANGE: neighbor 169.254.10.1(Unknown) in vrf default Down BGP Notification send
+2026-12-06T01:15:46.314457+00:00 router bgpd[2138]: [N9HHH-F8H1M] %ADJCHANGE: neighbor 169.254.10.1(Unknown) in vrf default Up
+2026-12-06T01:15:47.315695+00:00 router bgpd[2138]: [M59KS-A3ZXZ] bgp_update_receive: rcvd End-of-RIB for IPv4 Unicast from 169.254.10.1 in vrf default
+2026-12-06T01:19:56.328620+00:00 router bgpd[2138]: [HZN6M-XRM1G] %NOTIFICATION: sent to neighbor 169.254.10.1 4/0 (Hold Timer Expired) 0 bytes
+2026-12-06T01:19:56.328632+00:00 router bgpd[2138]: [PXVXG-TFNNT] %ADJCHANGE: neighbor 169.254.10.1(Unknown) in vrf default Down BGP Notification send
+2026-12-06T01:21:07.359447+00:00 router bgpd[2138]: [N9HHH-F8H1M] %ADJCHANGE: neighbor 169.254.10.1(Unknown) in vrf default Up
+2026-12-06T01:21:08.365898+00:00 router bgpd[2138]: [M59KS-A3ZXZ] bgp_update_receive: rcvd End-of-RIB for IPv4 Unicast from 169.254.10.1 in vrf default
+2026-12-06T01:24:07.372720+00:00 router bgpd[2138]: [HZN6M-XRM1G] %NOTIFICATION: sent to neighbor 169.254.10.1 4/0 (Hold Timer Expired) 0 bytes
+2026-12-06T01:24:07.372742+00:00 router bgpd[2138]: [PXVXG-TFNNT] %ADJCHANGE: neighbor 169.254.10.1(Unknown) in vrf default Down BGP Notification send
+2026-12-06T01:25:20.500987+00:00 router bgpd[2138]: [N9HHH-F8H1M] %ADJCHANGE: neighbor 169.254.10.1(Unknown) in vrf default Up
+2026-12-06T01:25:21.504731+00:00 router bgpd[2138]: [M59KS-A3ZXZ] bgp_update_receive: rcvd End-of-RIB for IPv4 Unicast from 169.254.10.1 in vrf default
+2026-12-06T01:28:20.503170+00:00 router bgpd[2138]: [HZN6M-XRM1G] %NOTIFICATION: sent to neighbor 169.254.10.1 4/0 (Hold Timer Expired) 0 bytes
+2026-12-06T01:28:20.503181+00:00 router bgpd[2138]: [PXVXG-TFNNT] %ADJCHANGE: neighbor 169.254.10.1(Unknown) in vrf default Down BGP Notification send
+2026-12-06T01:29:33.555060+00:00 router bgpd[2138]: [N9HHH-F8H1M] %ADJCHANGE: neighbor 169.254.10.1(Unknown) in vrf default Up
+2026-12-06T01:29:34.559901+00:00 router bgpd[2138]: [M59KS-A3ZXZ] bgp_update_receive: rcvd End-of-RIB for IPv4 Unicast from 169.254.10.1 in vrf default
+

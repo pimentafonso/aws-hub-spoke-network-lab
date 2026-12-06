@@ -141,6 +141,9 @@ router bgp ${onprem_asn}
  neighbor ${t.aws} remote-as ${aws_asn}
  neighbor ${t.aws} description tunnel${i + 1}
  neighbor ${t.aws} timers 10 30
+ ! FRR retries a failed connection only every 120 s by default. When AWS
+ ! does not reopen the session first, failback waited for that timer.
+ neighbor ${t.aws} timers connect 5
 %{ endfor ~}
  !
  address-family ipv4 unicast

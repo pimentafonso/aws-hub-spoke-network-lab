@@ -56,13 +56,15 @@ once with "No route to host", because inside the consumer that address is
 local. Routing cannot connect overlapping ranges; PrivateLink does not need
 to.
 
-**VPN failover.** Six runs over two sessions, cutting tunnel 1 by dropping
+**VPN failover.** Twelve runs over three sessions, cutting tunnel 1 by dropping
 its traffic on the router so neither side says goodbye:
 
 | Session | Outage (median, range) | BGP detection (range) | Failback |
 |---|---|---|---|
 | M3, 20 Nov | 41.3 s (39.8 to 43.3) | 21.5 to 26.5 s | no loss; BGP back in 1 to 2 s, once 50 s |
 | M5, 24 Nov | 39.3 s (37.8 to 45.8) | 21.6 to 29.3 s | no loss; BGP back in 3 to 4 s |
+| 6 Dec | 43.3 s (36.3 to 44.3) | 23.3 to 25.7 s | no loss; BGP back in 5 to 7 s, once 47 s |
+| 6 Dec, connect timer 5 s | 35.3 s (33.3 to 36.8) | 21.7 to 23.9 s | no loss; BGP back in under 1 s |
 
 Detection is AWS's 30 s BGP hold timer less the time since the last
 keepalive; AWS does not offer BFD on VPN tunnels, so that is the floor. The
@@ -70,6 +72,13 @@ outage runs about 17 s past detection, which I read as the Transit Gateway's
 own hold timer and route propagation for the return path. AWS's tunnel
 status lagged the data path by 40 to 100 s, so it is no use for timing a
 failover.
+
+The slow failback, 50 s in M3, came back on 6 December at 47 s. IPsec was up
+within 0.1 s of the restore every time; the router's BGP log showed the
+session coming up exactly 121 s after it went down, FRR's default
+connect-retry timer. Usually AWS reopens the session first and failback is
+quick; when it does not, the router waits out its own 120 s. Retrying every
+5 s brought BGP back in under a second in all three runs that followed.
 
 ## What went wrong
 
@@ -124,8 +133,10 @@ expired NLB's endpoint services first, and releases an expired address whose
 interface is attached to nothing. It needed new actions in the reaper's
 policy and in the permissions boundary as well, which only the plan
 revealed. A targeted test recreated both cases against real AWS, and one
-reaper run deleted both in 7 s. What it has not yet done is clear a full lab
-on its own; that is the next session's first job.
+reaper run deleted both in 7 s. On 6 December the full test ran again: a
+whole lab, left alone past its expiry, was cleared by one scheduled reaper
+run, the last resource gone 15.8 min after expiry, 12.4 of them waiting for
+the schedule.
 
 The lesson is about tests more than reapers: the unit tests ran against
 moto, which never refused to delete a load balancer. Only the real account
@@ -135,16 +146,21 @@ did.
 
 | Session | Lab up | Estimate | Billed (before credits) |
 |---|---|---|---|
-| M1, 18 Nov | under 1 h, one Elastic IP | ~$0.01 | |
+| M1, 18 Nov | under 1 h, one Elastic IP | ~$0.01 | $0.002 |
 | M2 and M3, 20 Nov | 0.3 h and 0.5 h | ~$0.83 | $0.279 |
-| M4, 23 Nov | 0.5 h | ~$0.50 | not in yet |
-| M5, 24 Nov | 1.1 h, two resources 1.8 h | ~$0.70 | not in yet |
+| M4, 23 Nov | 0.5 h | ~$0.50 | $0.203 |
+| M5, 24 Nov | 1.1 h, two resources 1.8 h | ~$0.70 | $0.549 |
+| November | | ~$2.04 | $1.033 |
+| Reaper rerun, 6 Dec | 1.3 h | ~$0.60 | not in yet |
 
-All of it was covered by AWS credits. M2 and M3 came in well under the
-estimate, partly because two things in that day's bill do not add up yet:
-one Transit Gateway attachment-hour where about six were expected, and some
-public IPv4 time without the lab's tag. Both are checked again when
-November's bill is final. Cost Explorer's finest free granularity is a day,
+All of it was covered by AWS credits, and every session came in at half
+the estimate or less. November's final bill still has two things that do
+not add up. Transit Gateway attachment-hours are about half or less of what
+the attachments that ran suggest, on all three lab days. And some public
+IPv4 time is billed without the lab's tag, though the lab's only public
+addresses are two tagged Elastic IPs; the VPN connection's own outside
+addresses are the likeliest source. The 6 December session's bill is the
+next check. Cost Explorer's finest free granularity is a day,
 so each session runs on its own UTC day to be billed on its own.
 
 ## Notes
@@ -153,5 +169,5 @@ so each session runs on its own UTC day to be billed on its own.
   prefix. The two failed matrix runs are kept with the passing one.
 - The strongSwan log, meant to explain M3's one slow failback, came back
   empty in M5: the script filtered on a prefix charon-systemd does not
-  write. The filter now uses the journal field and is unconfirmed until the
-  next failover run.
+  write. The filter now uses the journal field, and on 6 December it
+  captured every run.
