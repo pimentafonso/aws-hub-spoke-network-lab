@@ -55,9 +55,18 @@ data "aws_iam_policy_document" "reaper" {
       "route53resolver:ListResolverEndpoints",
       "route53resolver:ListResolverRules",
       "route53resolver:ListResolverRuleAssociations",
-      "route53resolver:ListTagsForResource",
     ]
     resources = ["*"]
+  }
+
+  # The Resolver API lists without tags, so each endpoint's tags are read.
+  statement {
+    sid     = "ReadResolverTags"
+    actions = ["route53resolver:ListTagsForResource"]
+    resources = [
+      "arn:${local.partition}:route53resolver:${local.region}:${local.account_id}:resolver-endpoint/*",
+      "arn:${local.partition}:route53resolver:${local.region}:${local.account_id}:resolver-rule/*",
+    ]
   }
 
   statement {
