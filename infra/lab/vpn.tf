@@ -238,6 +238,12 @@ resource "aws_instance" "router" {
     tunnels       = local.tunnels
     psk_names     = [for p in aws_ssm_parameter.psk : p.name]
     prepend_times = 3
+    # On-prem's DNS server (dns.tf).
+    onprem_zone           = local.onprem_zone
+    aws_zone              = local.aws_zone
+    onprem_host_ip        = local.host_ips["onprem"]
+    resolver_inbound_ips  = local.resolver_inbound_ips
+    resolver_outbound_ips = local.resolver_outbound_ips
   })
 
   primary_network_interface {

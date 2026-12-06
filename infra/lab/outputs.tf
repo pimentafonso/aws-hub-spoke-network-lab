@@ -89,3 +89,17 @@ output "reachability_paths" {
     for name, p in local.reachability_paths : name => merge(p, { id = aws_ec2_network_insights_path.matrix[name].id })
   }
 }
+
+output "dns" {
+  description = "Hybrid DNS: the zones, the Resolver endpoints' addresses and the forwarding rule."
+  value = {
+    aws_zone      = local.aws_zone
+    aws_zone_id   = aws_route53_zone.aws.zone_id
+    onprem_zone   = local.onprem_zone
+    onprem_server = aws_network_interface.router.private_ip
+    inbound_ips   = local.resolver_inbound_ips
+    outbound_ips  = local.resolver_outbound_ips
+    rule_id       = aws_route53_resolver_rule.onprem.id
+    rule_vpcs     = local.onprem_rule_vpcs
+  }
+}

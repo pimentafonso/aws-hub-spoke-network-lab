@@ -219,3 +219,80 @@ def test_cli_run_reads_terraform_outputs(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "11 of 11 checks passed." in out
     assert len(list((tmp_path / "r").glob("m2-nat-gateway-*.md"))) == 1
+
+
+# --- DNS names (M6) ----------------------------------------------------------------
+
+
+def test_probe_reports_whether_the_name_resolved(listener):
+    results = matrix_probe.main(
+        encode(
+            [
+                {"id": "literal", "address": "127.0.0.1", "port": listener, "family": "ipv4"},
+                {"id": "name", "address": "localhost", "port": listener, "family": "ipv4"},
+                {"id": "nxdomain", "address": "nothing.invalid", "port": 80, "family": "ipv4"},
+            ]
+        )
+    )
+    assert results["literal"]["resolved"] is True
+    assert results["name"] == {**results["name"], "result": "allow", "resolved": True}
+    assert results["name"]["address"] == "127.0.0.1"
+    assert results["nxdomain"]["result"] == "deny"
+    assert results["nxdomain"]["resolved"] is False
+    assert "address" not in results["nxdomain"]
+
+
+M6_OUTPUTS = {
+    **OUTPUTS,
+    "stage": "m6",
+    "hosts": {
+        **OUTPUTS["hosts"],
+        "onprem": {"instance_id": "i-3", "vpc": "onprem", "ipv4": "172.16.0.10"},
+        "consumer": {"instance_id": "i-4", "vpc": "consumer", "ipv4": "10.1.0.20"},
+    },
+    "privatelink_endpoint_dns": "vpce-1.example",
+}
+
+
+def test_want_addresses_are_the_named_hosts_addresses():
+    m = matrix.load()
+    want = matrix.want_addresses(m.for_stage("m6"), m, M6_OUTPUTS)
+    assert want["spoke-a-to-onprem-by-name"] == "172.16.0.10"
+    assert want["onprem-to-spoke-a-by-name"] == "10.1.0.10"
+    assert want["consumer-to-spoke-a-by-name"] == "10.1.0.10"
+    assert "spoke-a-to-hub-web" not in want
+
+
+def test_run_checks_what_each_name_resolved_to():
+    m = matrix.load()
+    hosts = M6_OUTPUTS["hosts"]
+    results = {}
+    for c in m.for_stage("m6"):
+        if c.destination in m.target_hosts and c.layer != "dns":
+            address = hosts[m.target_hosts[c.destination]]["ipv4"]
+            results[c.id] = {
+                "result": c.expect,
+                "detail": "ok",
+                "address": address,
+                "resolved": True,
+            }
+        elif c.layer == "dns":
+            results[c.id] = {"result": "deny", "detail": "no ipv4 address", "resolved": False}
+        else:
+            results[c.id] = {
+                "result": c.expect,
+                "detail": "ok",
+                "address": "10.0.0.1",
+                "resolved": True,
+            }
+    results["spoke-a-to-onprem-by-name"]["address"] = "172.16.9.9"
+
+    ssm = FakeSSM(results)
+    ssm.describe_instance_information = lambda Filters: {
+        "InstanceInformationList": [
+            {"InstanceId": i, "PingStatus": "Online"} for i in Filters[0]["Values"]
+        ]
+    }
+    outcomes = matrix.run(m, M6_OUTPUTS, ssm, sleep=no_wait)
+    failed = {o.check.id: o.problem for o in outcomes if not o.passed}
+    assert failed == {"spoke-a-to-onprem-by-name": "resolved to 172.16.9.9, not 172.16.0.10"}

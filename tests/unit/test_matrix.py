@@ -140,3 +140,93 @@ def test_cli_validate(tmp_path, capsys):
     bad.write_text("version: 1\nstages: [m2]\nchecks: []\n", encoding="utf-8")
     assert matrix.main(["validate", str(bad)]) == 1
     assert "the matrix has no checks" in capsys.readouterr().err
+
+
+# --- DNS names (M6) ----------------------------------------------------------------
+
+
+def dns_doc():
+    d = copy.deepcopy(BASE)
+    d["targets"]["a-name"] = {
+        "address": "a.example.internal",
+        "host": "a",
+        "families": ["ipv4"],
+        "stage": "m3",
+    }
+    d["checks"] += [
+        {
+            "id": "onprem-to-a-by-name",
+            "from": "onprem",
+            "to": "a-name",
+            "port": 80,
+            "family": "ipv4",
+            "expect": "allow",
+            "stage": "m3",
+            "reason": "forwarded",
+        },
+        {
+            "id": "b-to-a-by-name",
+            "from": "b",
+            "to": "a-name",
+            "port": 80,
+            "family": "ipv4",
+            "expect": "deny",
+            "layer": "dns",
+            "stage": "m3",
+            "reason": "zone not associated",
+        },
+    ]
+    return d
+
+
+def test_a_name_target_must_name_a_host_with_its_families():
+    m = matrix.parse(dns_doc())
+    assert m.target_hosts == {"a-name": "a"}
+
+    d = dns_doc()
+    d["targets"]["a-name"]["host"] = "internet"
+    assert "a-name: host must name a host, got 'internet'" in errors_of(d)
+
+    d = dns_doc()
+    d["hosts"]["onprem-name"] = {"families": ["ipv4"], "stage": "m3", "vpc": "onprem"}
+    d["targets"]["v6-name"] = {
+        "address": "x",
+        "host": "onprem",
+        "families": ["ipv6"],
+        "stage": "m3",
+    }
+    assert "v6-name: onprem has no address for every family" in errors_of(d)
+
+
+def outcome(check_id, observed, resolved, address="", want=""):
+    m = matrix.parse(dns_doc())
+    check = next(c for c in m.checks if c.id == check_id)
+    probe = {"resolved": resolved, "address": address} if resolved is not None else {}
+    return matrix.compare(
+        [check], {check_id: observed}, {}, {check_id: probe}, {check_id: want} if want else {}
+    )[0]
+
+
+def test_a_dns_deny_passes_only_when_the_name_did_not_resolve():
+    assert outcome("b-to-a-by-name", "deny", False).passed
+    resolved = outcome("b-to-a-by-name", "deny", True, "10.1.0.10")
+    assert not resolved.passed
+    assert resolved.problem == "the name resolved"
+    assert outcome("b-to-a-by-name", "deny", None).problem == "the name resolved"
+
+
+def test_another_layers_deny_fails_when_the_name_did_not_resolve():
+    o = outcome("a-to-b", "deny", False)
+    assert not o.passed
+    assert o.problem == "the name did not resolve"
+    assert outcome("a-to-b", "deny", True, "10.2.0.10").passed
+    assert outcome("a-to-b", "deny", None).passed  # an address literal, or an older probe
+
+
+def test_a_name_must_resolve_to_its_hosts_address():
+    assert outcome("onprem-to-a-by-name", "allow", True, "10.1.0.10", "10.1.0.10").passed
+    wrong = outcome("onprem-to-a-by-name", "allow", True, "10.9.0.9", "10.1.0.10")
+    assert wrong.problem == "resolved to 10.9.0.9, not 10.1.0.10"
+    text = matrix.report([wrong])
+    assert "| **FAIL** | onprem-to-a-by-name |" in text
+    assert "resolved to 10.9.0.9, not 10.1.0.10" in text

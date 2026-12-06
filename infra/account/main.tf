@@ -65,6 +65,10 @@ data "aws_iam_policy_document" "workload_boundary" {
       "ec2:DescribeVpcEndpointServiceConfigurations",
       "elasticloadbalancing:DescribeLoadBalancers",
       "elasticloadbalancing:DescribeTags",
+      "route53resolver:ListResolverEndpoints",
+      "route53resolver:ListResolverRules",
+      "route53resolver:ListResolverRuleAssociations",
+      "route53resolver:ListTagsForResource",
     ]
     resources = ["*"]
   }
@@ -83,6 +87,9 @@ data "aws_iam_policy_document" "workload_boundary" {
       "ec2:DeleteVolume",
       "ec2:DeleteVpcEndpointServiceConfigurations",
       "elasticloadbalancing:DeleteLoadBalancer",
+      "route53resolver:DeleteResolverEndpoint",
+      "route53resolver:DeleteResolverRule",
+      "route53resolver:DisassociateResolverRule",
     ]
     resources = ["*"]
     condition {
@@ -227,8 +234,9 @@ data "aws_iam_policy_document" "github_guardrails" {
   statement {
     sid    = "OnlyThisRegion"
     effect = "Deny"
-    # Global services, and AWS Budgets, whose API lives in us-east-1.
-    not_actions = ["iam:*", "sts:*", "organizations:Describe*", "support:*", "budgets:*"]
+    # Global services, and AWS Budgets, whose API lives in us-east-1. Route 53
+    # is global too: plan reads the lab's private hosted zone there (M6).
+    not_actions = ["iam:*", "sts:*", "organizations:Describe*", "support:*", "budgets:*", "route53:*"]
     resources   = ["*"]
     condition {
       test     = "StringNotEquals"

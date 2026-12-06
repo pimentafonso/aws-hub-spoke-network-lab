@@ -27,6 +27,10 @@ it and destroys it.
   is cut and the BGP failover time is measured.
 - **PrivateLink where routing cannot work.** A consumer VPC whose CIDR overlaps
   a spoke reaches that spoke's service through an interface endpoint and an NLB.
+- **Hybrid DNS.** A private hosted zone for the AWS hosts, a DNS server on
+  the on-prem router, and Route 53 Resolver endpoints in the hub between them,
+  resolving each side's names only where routing already allows the
+  connection ([ADR 8](docs/adr/0008-hybrid-dns-with-resolver-endpoints.md)).
 - **Evidence.** VPC Flow Logs in S3 queried with Athena, Reachability Analyzer
   for selected paths, and the real cost per session from the AWS bill.
 
@@ -43,6 +47,7 @@ always-on account root exists; the lab is deployed for one session at a time.
 | Network | VPC (dual-stack), Transit Gateway, NAT Gateway, NAT instance, egress-only internet gateway |
 | Hybrid | AWS Site-to-Site VPN, BGP, strongSwan and FRR on EC2 |
 | Private access | PrivateLink endpoint service, Network Load Balancer |
+| DNS (M6, not yet deployed) | Route 53 private hosted zone, Route 53 Resolver inbound and outbound endpoints, unbound on EC2 |
 | Evidence | VPC Flow Logs, S3, Athena, Reachability Analyzer, SSM Run Command |
 | Safety | TTL reaper (Lambda, EventBridge Scheduler), AWS Budgets |
 | Delivery | Terraform, GitHub Actions with OIDC (plan only) |
@@ -60,7 +65,7 @@ Each milestone is one session. Costs are estimates from the AWS Price List
 | M3 | Site-to-site VPN with BGP, tunnel failover measurement | 0.5 h | ~$0.18 | done; $0.28 billed for M2 and M3 together |
 | M4 | PrivateLink across overlapping CIDRs, flow logs with Athena, Reachability Analyzer | 0.5 h | ~$0.50 | done; $0.20 billed |
 | M5 | End-to-end session, safety net test, cost from the bill, write-up | 1.1 h, 2 resources 1.8 h | ~$0.70 | done; $0.55 billed; reaper missed 2, fixed |
-| M6 | Optional: hybrid DNS with Route 53 Resolver endpoints | ~1.5 h | ~$1.30 | planned |
+| M6 | Hybrid DNS with Route 53 Resolver endpoints | ~1.5 h | ~$1.45 | built, not yet deployed |
 
 ## The connectivity matrix
 
@@ -353,7 +358,7 @@ then three with one router setting changed
 
 ## Cost control
 
-The full lab costs about $0.44 an hour while deployed (estimate, since M4), so it never stays up. Four
+The full lab costs about $0.94 an hour while deployed (estimate, since M6: $0.44 plus $0.50 for the four Resolver endpoint addresses), so it never stays up. Four
 independent layers make sure of it
 ([ADR 2](docs/adr/0002-session-only-lab-and-safety-net.md)):
 
@@ -532,6 +537,7 @@ Checkov and pytest pin conflicting versions of `packaging`.
 - [ADR 5: Centralised IPv4 egress, per-VPC IPv6 egress](docs/adr/0005-centralised-ipv4-egress-per-vpc-ipv6-egress.md)
 - [ADR 6: Site-to-site VPN with BGP, active/standby, and a route table per spoke](docs/adr/0006-site-to-site-vpn-with-bgp.md)
 - [ADR 7: PrivateLink across an overlapping range, and flow logs as evidence](docs/adr/0007-privatelink-and-flow-log-evidence.md)
+- [ADR 8: Hybrid DNS with Route 53 Resolver endpoints](docs/adr/0008-hybrid-dns-with-resolver-endpoints.md)
 
 ## Licence
 

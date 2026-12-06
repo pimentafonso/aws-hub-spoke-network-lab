@@ -9,12 +9,18 @@
 #   routing         no route (TGW blackhole, missing propagation, isolated VPC
 #                   or overlapping CIDR), so the packet never reaches the
 #                   destination VPC and its flow logs have no record of it
+#   dns             the source cannot resolve the destination's name, so no
+#                   packet is sent at all
+#
+# A target with a host is that host's DNS name: a row to it passes only if
+# the name resolved to that host's address (or, for a dns deny, did not
+# resolve at all), so a DNS failure can never pass as another layer's deny.
 #
 # Stages are cumulative: running stage m3 runs every m2 and m3 row.
 
 version: 1
 
-stages: [m2, m3, m4]
+stages: [m2, m3, m4, m6]
 
 # Test instances. Every one listens on TCP 80 (web) and 8443 (admin).
 # Security groups allow 80 from all lab ranges and 8443 only from the hub.
@@ -53,6 +59,29 @@ targets:
     address: output:privatelink_endpoint_dns
     families: [ipv4]
     stage: m4
+  # M6: the lab's DNS names. aws.nwlab.internal is a private hosted zone for
+  # the hub and the spokes; onprem.nwlab.internal is served by on-prem's DNS
+  # server on the router.
+  hub-svc-name:
+    address: hub-svc.aws.nwlab.internal
+    host: hub-svc
+    families: [ipv4]
+    stage: m6
+  spoke-a-name:
+    address: spoke-a.aws.nwlab.internal
+    host: spoke-a
+    families: [ipv4]
+    stage: m6
+  spoke-b-name:
+    address: spoke-b.aws.nwlab.internal
+    host: spoke-b
+    families: [ipv4]
+    stage: m6
+  onprem-name:
+    address: host.onprem.nwlab.internal
+    host: onprem
+    families: [ipv4]
+    stage: m6
 
 checks:
   # --- M2: Transit Gateway segmentation, centralised IPv4 egress -----------
@@ -220,3 +249,64 @@ checks:
     layer: routing
     stage: m4
     reason: The consumer VPC has no internet or NAT gateway and no TGW attachment.
+
+  # --- M6: hybrid DNS with Route 53 Resolver endpoints ----------------------
+  - id: onprem-to-spoke-a-by-name
+    from: onprem
+    to: spoke-a-name
+    port: 80
+    family: ipv4
+    expect: allow
+    stage: m6
+    reason: On-prem's DNS server forwards aws.nwlab.internal to the inbound endpoint in the hub, over the VPN.
+  - id: onprem-to-spoke-b-by-name
+    from: onprem
+    to: spoke-b-name
+    port: 80
+    family: ipv4
+    expect: deny
+    layer: routing
+    stage: m6
+    reason: The name resolves, since the zone holds every AWS host, but rt-vpn still has no route to spoke B. A name is not access.
+  - id: hub-svc-to-onprem-by-name
+    from: hub-svc
+    to: onprem-name
+    port: 80
+    family: ipv4
+    expect: allow
+    stage: m6
+    reason: The forwarding rule for onprem.nwlab.internal is associated with the hub; the outbound endpoint asks on-prem's server.
+  - id: spoke-a-to-onprem-by-name
+    from: spoke-a
+    to: onprem-name
+    port: 80
+    family: ipv4
+    expect: allow
+    stage: m6
+    reason: The forwarding rule is associated with spoke A, and the query leaves through the outbound endpoint in the hub.
+  - id: spoke-b-to-hub-svc-by-name
+    from: spoke-b
+    to: hub-svc-name
+    port: 80
+    family: ipv4
+    expect: allow
+    stage: m6
+    reason: The private hosted zone is associated with spoke B.
+  - id: spoke-b-to-onprem-by-name
+    from: spoke-b
+    to: onprem-name
+    port: 80
+    family: ipv4
+    expect: deny
+    layer: dns
+    stage: m6
+    reason: The forwarding rule is not associated with spoke B, which cannot reach on-prem either, so the name does not exist there.
+  - id: consumer-to-spoke-a-by-name
+    from: consumer
+    to: spoke-a-name
+    port: 80
+    family: ipv4
+    expect: deny
+    layer: dns
+    stage: m6
+    reason: The private hosted zone is not associated with the consumer, which reaches spoke A only through PrivateLink.

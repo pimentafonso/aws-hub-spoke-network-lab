@@ -336,3 +336,22 @@ def test_analyses_are_deleted_so_destroy_can_remove_the_paths(outputs, status):
         [a] = evidence.analyse_paths(ec2, load(), outputs, sleep=lambda s: None)
         assert a.passed
     assert ec2.deleted == ["nia-1"]
+
+
+# --- DNS names (M6) ----------------------------------------------------------------
+
+
+def test_a_hosts_name_is_checked_at_that_host(outputs):
+    exps = {e.check.id: e for e in evidence.expectations(load(), {**outputs, "stage": "m6"})}
+    assert len(exps) == 26
+    by_name = exps["spoke-a-to-onprem-by-name"]
+    assert (by_name.want, by_name.enis, by_name.destination) == (
+        "ACCEPT",
+        ("eni-onprem",),
+        "172.16.0.165",
+    )
+    routed = exps["onprem-to-spoke-b-by-name"]
+    assert (routed.want, routed.vpc, routed.destination) == ("none", "vpc-b", "10.2.0.70")
+    for row in ("spoke-b-to-onprem-by-name", "consumer-to-spoke-a-by-name"):
+        assert exps[row].want == "skip"
+        assert "did not resolve" in exps[row].note

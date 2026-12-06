@@ -9,7 +9,9 @@ The matrix says whether a connection worked. This says which layer decided:
   VPC's logs for the probe window have arrived, so each such row also needs a
   later record from that VPC, of any kind.
 
-Rows to a destination outside the lab (the internet) have nothing to check.
+Rows to a destination outside the lab (the internet) have nothing to check,
+and neither do dns denies, which send no packet. A row to a host's DNS name
+is checked like a row to the host's address.
 The PrivateLink row is checked at the consumer's interface endpoint, where the
 connection is accepted; spoke A sees it arrive from the NLB's addresses.
 
@@ -76,11 +78,21 @@ def expectations(matrix: Matrix, outputs: dict[str, Any]) -> list[Expectation]:
     result = []
     for c in matrix.for_stage(outputs["stage"]):
         source = _ip(hosts[c.source][c.family])
-        if c.destination in matrix.hosts:
-            dest = hosts[c.destination]
-            address = _ip(resolve(c.destination, c.family, matrix, outputs))
+        # A host's DNS name leaves the same records as the host's address.
+        host = (
+            c.destination
+            if c.destination in matrix.hosts
+            else matrix.target_hosts.get(c.destination)
+        )
+        if c.layer == "dns":
+            result.append(
+                Expectation(c, "skip", note="the name did not resolve, so no packet left")
+            )
+        elif host is not None:
+            dest = hosts[host]
+            address = _ip(resolve(host, c.family, matrix, outputs))
             if c.expect == "deny" and c.layer == "routing":
-                vpc_name = matrix.hosts[c.destination]
+                vpc_name = matrix.hosts[host]
                 result.append(
                     Expectation(
                         c,

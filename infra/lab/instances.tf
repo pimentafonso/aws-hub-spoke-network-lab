@@ -19,14 +19,19 @@ locals {
     "consumer" = "consumer" # reaches SSM through interface endpoints (privatelink.tf)
   }
 
-  # Spoke A and the consumer share 10.1.0.0/16, so two addresses are pinned.
+  # Spoke A and the consumer share 10.1.0.0/16, so their addresses are pinned.
   # The consumer's direct probe goes to spoke A's host address, which must be
   # unused in the consumer VPC: nothing else is placed in the consumer's first
   # private subnet (its endpoints use the second), and spoke A's NLB nodes have
   # fixed addresses too (privatelink.tf). Otherwise the probe could reach a
   # consumer ENI, and the flow logs could mistake an NLB node for the consumer.
+  # The hub's host shares its subnets with the Resolver endpoints' fixed
+  # addresses (dns.tf), and on-prem's DNS server names on-prem's host, so
+  # those two are pinned as well.
   host_ips = {
+    "hub-svc"  = cidrhost(local.vpcs["hub"].cidr, 10)      # 10.0.0.10
     "spoke-a"  = cidrhost(local.vpcs["spoke-a"].cidr, 10)  # 10.1.0.10
+    "onprem"   = cidrhost(local.vpcs["onprem"].cidr, 10)   # 172.16.0.10
     "consumer" = cidrhost(local.vpcs["consumer"].cidr, 20) # 10.1.0.20
   }
 
@@ -151,6 +156,10 @@ resource "aws_instance" "host" {
   user_data_replace_on_change = true
   user_data = templatefile("${path.module}/templates/test-host.sh", {
     name = each.key
+    # On-prem's host asks on-prem's DNS server, on the router, for the lab's
+    # names (dns.tf); every other host uses its VPC's resolver.
+    dns_server = each.key == "onprem" ? aws_network_interface.router.private_ip : ""
+    dns_domain = "nwlab.internal"
   })
 
   metadata_options {
@@ -165,4 +174,16 @@ resource "aws_instance" "host" {
   }
 
   tags = { Name = "nwlab-${each.key}" }
+}
+
+# On-prem's host asks the router's unbound for the lab's names (dns.tf).
+resource "aws_vpc_security_group_egress_rule" "onprem_host_dns" {
+  for_each = toset(["udp", "tcp"])
+
+  security_group_id = aws_security_group.host["onprem"].id
+  description       = "DNS to on-prem's server on the router"
+  ip_protocol       = each.key
+  from_port         = local.dns_port
+  to_port           = local.dns_port
+  cidr_ipv4         = "${aws_network_interface.router.private_ip}/32"
 }

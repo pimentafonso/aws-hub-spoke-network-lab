@@ -9,6 +9,10 @@ program that attempts every TCP connection in its rows and prints the results
 as JSON. A connection that completes is "allow"; a timeout, a refusal or an
 unreachable network is "deny", with the reason kept as detail.
 
+A destination can be a DNS name, resolved on the source host. When the name
+stands for a lab host, the row also checks the answer: it must be that host's
+address, and a "dns" deny passes only if the name did not resolve at all.
+
 Usage:
     python scripts/matrix.py validate [path]
     python scripts/matrix.py run --outputs lab-outputs.json [--save docs/results]
@@ -35,7 +39,7 @@ import yaml
 DEFAULT_PATH = Path(__file__).resolve().parent.parent / "tests" / "matrix.yaml"
 FAMILIES = {"ipv4", "ipv6"}
 EXPECTS = {"allow", "deny"}
-LAYERS = {"security-group", "routing"}
+LAYERS = {"security-group", "routing", "dns"}
 CHECK_KEYS = {"id", "from", "to", "port", "family", "expect", "layer", "stage", "reason"}
 
 
@@ -62,6 +66,7 @@ class Matrix:
     checks: list[Check]
     hosts: dict[str, str] = field(default_factory=dict)  # name -> VPC
     targets: dict[str, str] = field(default_factory=dict)  # name -> address
+    target_hosts: dict[str, str] = field(default_factory=dict)  # DNS name target -> host
 
     def for_stage(self, stage: str) -> list[Check]:
         """Rows to run once `stage` is deployed. Stages are cumulative."""
@@ -102,6 +107,16 @@ def parse(doc: Any) -> Matrix:
                 errors.append(f"{name}: unknown stage {spec.get('stage')!r}")
             endpoints[name] = {**spec, "kind": kind, "families": families}
 
+    for name, spec in endpoints.items():
+        named = spec.get("host")
+        if named is None:
+            continue
+        host = endpoints.get(named)
+        if spec["kind"] != "targets" or host is None or host["kind"] != "hosts":
+            errors.append(f"{name}: host must name a host, got {named!r}")
+        elif not spec["families"] <= host["families"]:
+            errors.append(f"{name}: {named} has no address for every family of the name")
+
     checks: list[Check] = []
     seen: set[str] = set()
     for i, row in enumerate(doc.get("checks") or []):
@@ -134,6 +149,7 @@ def parse(doc: Any) -> Matrix:
         checks=checks,
         hosts={n: e.get("vpc", "") for n, e in endpoints.items() if e["kind"] == "hosts"},
         targets={n: e.get("address", "") for n, e in endpoints.items() if e["kind"] == "targets"},
+        target_hosts={n: e["host"] for n, e in endpoints.items() if e.get("host")},
     )
 
 
@@ -184,18 +200,49 @@ class Outcome:
     check: Check
     observed: str | None  # "allow", "deny", or None when the probe did not run
     detail: str = ""  # how it was observed: "connected in 2 ms", "timeout after 5 s"
+    resolved: bool | None = None  # whether the destination resolved; None if unknown
+    address: str = ""  # what it resolved to
+    want_address: str = ""  # for a host's DNS name, the address it must resolve to
+
+    @property
+    def problem(self) -> str:
+        """Why the row failed, or "" when it passed."""
+        c = self.check
+        if self.observed != c.expect:
+            return f"expected {c.expect}"
+        if c.layer == "dns":
+            return "" if self.resolved is False else "the name resolved"
+        if self.resolved is False:
+            return "the name did not resolve"
+        if self.want_address and self.resolved and self.address != self.want_address:
+            return f"resolved to {self.address}, not {self.want_address}"
+        return ""
 
     @property
     def passed(self) -> bool:
-        return self.observed == self.check.expect
+        return not self.problem
 
 
 def compare(
-    checks: list[Check], observed: dict[str, str], details: dict[str, str] | None = None
+    checks: list[Check],
+    observed: dict[str, str],
+    details: dict[str, str] | None = None,
+    probes: dict[str, dict[str, Any]] | None = None,
+    want_addresses: dict[str, str] | None = None,
 ) -> list[Outcome]:
     """Pair each expected row with its observed result. A missing result fails."""
-    details = details or {}
-    return [Outcome(c, observed.get(c.id), details.get(c.id, "")) for c in checks]
+    details, probes, want_addresses = details or {}, probes or {}, want_addresses or {}
+    return [
+        Outcome(
+            c,
+            observed.get(c.id),
+            details.get(c.id, ""),
+            probes.get(c.id, {}).get("resolved"),
+            probes.get(c.id, {}).get("address", ""),
+            want_addresses.get(c.id, ""),
+        )
+        for c in checks
+    ]
 
 
 def report(outcomes: list[Outcome]) -> str:
@@ -208,9 +255,10 @@ def report(outcomes: list[Outcome]) -> str:
     for o in rows:
         c = o.check
         expected = c.expect if c.layer is None else f"{c.expect} ({c.layer})"
+        detail = o.detail if o.passed else f"{o.problem}: {o.detail}".rstrip(": ")
         lines.append(
             f"| {'pass' if o.passed else '**FAIL**'} | {c.id} | {c.source} | {c.destination} "
-            f"| {c.port} | {c.family} | {expected} | {o.observed or 'no result'} | {o.detail} |"
+            f"| {c.port} | {c.family} | {expected} | {o.observed or 'no result'} | {detail} |"
         )
     failed = sum(not o.passed for o in outcomes)
     lines += ["", f"{len(outcomes) - failed} of {len(outcomes)} checks passed."]
@@ -375,7 +423,16 @@ def run(
         cid: f"{r['detail']} ({r['address']})" if r.get("address") else r["detail"]
         for cid, r in raw.items()
     }
-    return compare(checks, observed, details)
+    return compare(checks, observed, details, raw, want_addresses(checks, matrix, outputs))
+
+
+def want_addresses(checks: list[Check], matrix: Matrix, outputs: dict[str, Any]) -> dict[str, str]:
+    """For each row to a host's DNS name, the address the name must resolve to."""
+    return {
+        c.id: resolve(matrix.target_hosts[c.destination], c.family, matrix, outputs)
+        for c in checks
+        if c.destination in matrix.target_hosts
+    }
 
 
 def save(outcomes: list[Outcome], outputs: dict[str, Any], directory: Path, now: datetime) -> Path:
