@@ -5,11 +5,13 @@ centralised egress, site-to-site VPN with BGP, PrivateLink across overlapping
 CIDRs, and an automated connectivity test. Each session deploys it, measures
 it and destroys it.
 
-> **Status:** M0 to M5 are done. M5 ran the whole lab end to end and left it
+> **Status:** M0 to M6 are done. M5 ran the whole lab end to end and left it
 > for the TTL reaper, which missed two resources; after the fix, a full lab
 > left to the reaper on 6 December was cleared in one scheduled run, 15.8 min
-> after expiry. November's bill is final: $1.03 before credits. M6 (hybrid
-> DNS) is optional. Every number here is measured, with how and when. The
+> after expiry. M6 added hybrid DNS on 7 December: 26 of 26 matrix rows,
+> after a test against the real account found that the reaper could not
+> fully delete a Resolver endpoint. November's bill is final: $1.03 before
+> credits. Every number here is measured, with how and when. The
 > [write-up](docs/write-up.md) tells the story.
 
 ## What it will show
@@ -47,7 +49,7 @@ always-on account root exists; the lab is deployed for one session at a time.
 | Network | VPC (dual-stack), Transit Gateway, NAT Gateway, NAT instance, egress-only internet gateway |
 | Hybrid | AWS Site-to-Site VPN, BGP, strongSwan and FRR on EC2 |
 | Private access | PrivateLink endpoint service, Network Load Balancer |
-| DNS (M6, not yet deployed) | Route 53 private hosted zone, Route 53 Resolver inbound and outbound endpoints, unbound on EC2 |
+| DNS | Route 53 private hosted zone, Route 53 Resolver inbound and outbound endpoints, unbound on EC2 |
 | Evidence | VPC Flow Logs, S3, Athena, Reachability Analyzer, SSM Run Command |
 | Safety | TTL reaper (Lambda, EventBridge Scheduler), AWS Budgets |
 | Delivery | Terraform, GitHub Actions with OIDC (plan only) |
@@ -65,7 +67,7 @@ Each milestone is one session. Costs are estimates from the AWS Price List
 | M3 | Site-to-site VPN with BGP, tunnel failover measurement | 0.5 h | ~$0.18 | done; $0.28 billed for M2 and M3 together |
 | M4 | PrivateLink across overlapping CIDRs, flow logs with Athena, Reachability Analyzer | 0.5 h | ~$0.50 | done; $0.20 billed |
 | M5 | End-to-end session, safety net test, cost from the bill, write-up | 1.1 h, 2 resources 1.8 h | ~$0.70 | done; $0.55 billed; reaper missed 2, fixed |
-| M6 | Hybrid DNS with Route 53 Resolver endpoints | ~1.5 h | ~$1.45 | built, not yet deployed |
+| M6 | Hybrid DNS with Route 53 Resolver endpoints | 0.6 h, test endpoints 0.4 h | ~$0.70 | done; reaper fixed for Resolver endpoints; billed figure to follow |
 
 ## The connectivity matrix
 
@@ -203,6 +205,31 @@ the M4 stage, so its reports carry the `m4-` prefix.)
 before the matrix started, so M5's readiness fix held:
 [m4-nat-gateway-2026-12-06T0104Z](docs/results/m4-nat-gateway-2026-12-06T0104Z.md).
 
+**Measured, 7 December 2026 (M6).** 26 of 26, the seven DNS rows included,
+on the third apply:
+[m6-nat-gateway-2026-12-07T1544Z](docs/results/m6-nat-gateway-2026-12-07T1544Z.md).
+
+- The first apply failed on six security group rules: EC2 accepts no
+  apostrophe in a rule's description ("on-prem's"), and neither validate nor
+  plan checks it. A unit test now checks every security group description
+  against the characters EC2 accepts.
+- The second ran the matrix, and 22 of 26 passed
+  ([1540Z](docs/results/m6-nat-gateway-2026-12-07T1540Z.md)). All four rows
+  that cross between on-prem and AWS failed with names that did not
+  resolve, while the two `dns` denies and spoke B's lookup in the private
+  zone passed. unbound had never started: Ubuntu's default configuration
+  points it at a DNSSEC root key from a recommended package, which the
+  router's `--no-install-recommends` leaves out, so `unbound-checkconf`
+  failed and the router's script stopped there. The script now removes that
+  default; the lab's zones are unsigned. The third apply replaced the router
+  with the fixed script.
+- The deny rows did their job: a broken resolver could not pass as a
+  routing deny, because a `routing` deny now fails if its name did not
+  resolve (`onprem-to-spoke-b-by-name` failed with the rest).
+- The matrix's wait checked tunnels and BGP only, which were fine. It now
+  also waits for the router's ready marker, and fails at once with the
+  router log's last lines if the router's setup has stopped.
+
 ## Evidence: flow logs and Reachability Analyzer
 
 A timeout looks the same whatever stopped it, so M4 checks that the layer each
@@ -267,6 +294,14 @@ analyzer reports a blackhole match with the same code as a missing route.
 every row's evidence in Athena 4.5 minutes after the probes ended:
 [m4-flowlogs-2026-11-24T0033Z](docs/results/m4-flowlogs-2026-11-24T0033Z.md).
 Reachability Analyzer was not repeated.
+
+**Flow logs, 7 December 2026 (M6).** 20 of 20 checkable rows confirmed,
+evidence in Athena 4.5 minutes after the probes ended:
+[m6-flowlogs-2026-12-07T1550Z](docs/results/m6-flowlogs-2026-12-07T1550Z.md).
+The five name rows that connect show ACCEPT at the destination like their
+address twins; `onprem-to-spoke-b-by-name` shows no record in spoke B, so
+the name resolved and routing stopped the packet. The two `dns` denies have
+nothing to check: no packet left.
 
 ## VPN failover
 
@@ -350,11 +385,18 @@ then three with one router setting changed
 - `neighbor ... timers connect 5` makes the router retry every 5 s. Set live
   on the router at 01:18:43 UTC, it brought BGP back within 0.9 s in all
   three runs. It is now in the router's configuration
-  ([vpn-router.sh](infra/lab/templates/vpn-router.sh)), not yet deployed
-  from there.
+  ([vpn-router.sh](infra/lab/templates/vpn-router.sh)), and on 7 December
+  it held from there (below).
 - The second set's median outage was 8 s shorter. The connect timer acts
   only after the restore, so I do not attribute that to it; over nine runs
   the outage is 33.3 to 45.8 s.
+
+**Measured, 7 December 2026 (M6),** three runs with `timers connect 5` in
+the router's script from boot
+([m6-failover-2026-12-07T1602Z](docs/results/m6-failover-2026-12-07T1602Z.md)):
+BGP up 0.9, 1.0 and 5.1 s after the restore, the last one retry interval,
+and nothing lost on failback. The outage was 38.8, 45.8 and 45.8 s; over all
+fifteen runs since M3 it is 33.3 to 45.8 s.
 
 ## Cost control
 
@@ -450,6 +492,17 @@ last VPC endpoint finishing its own deletion 45 s after the run. Afterwards
   (`botocore[crt]`), and nothing exports credentials.
 - The lab was up from 00:10 to 01:18 UTC, and the NLB and Elastic IP until
   about 02:00. The estimate is about $0.70; the billed figure follows when
+  Cost Explorer has the day.
+
+**Session, 7 December 2026 (M6).**
+
+- 14:05 to 15:23 UTC: the targeted Resolver reaper test, twice, around the
+  fix ([reaper-resolver-2026-12-07T1520Z](docs/results/reaper-resolver-2026-12-07T1520Z.md)).
+- 15:31:32 first apply; 15:44:59 matrix 26 of 26 after the two fixes above;
+  15:50 flow-log evidence; 16:02 failover; 16:09:16 destroy complete, 323
+  resources, nothing billable left, no Resolver endpoint or hosted zone.
+- The lab was up 0.6 h and the test endpoints 0.4 h. The estimate is about
+  $0.70, $0.35 of it the Resolver endpoints; the billed figure follows when
   Cost Explorer has the day.
 
 ```

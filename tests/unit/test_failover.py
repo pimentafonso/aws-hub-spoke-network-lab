@@ -229,8 +229,9 @@ class SilentAWS:
         class InvocationDoesNotExist(Exception):
             pass
 
-    def __init__(self):
+    def __init__(self, ready=("ready",)):
         self.commands = []
+        self.ready = list(ready)
 
     def describe_instance_information(self, Filters):
         return {"InstanceInformationList": [{"InstanceId": "i-r", "PingStatus": "Online"}]}
@@ -246,6 +247,9 @@ class SilentAWS:
         return {"Command": {"CommandId": str(len(self.commands))}}
 
     def get_command_invocation(self, CommandId, InstanceId):
+        if self.commands[int(CommandId) - 1] == failover.ROUTER_READY:
+            output = self.ready.pop(0) if len(self.ready) > 1 else self.ready[0]
+            return {"Status": "Success", "StandardOutputContent": output}
         routes = 2 if failover.BGP_RESET in self.commands else 0
         peers = {
             p: {"state": "Established", "pfxRcd": routes} for p in ("169.254.10.1", "169.254.11.1")
@@ -269,3 +273,32 @@ def test_wait_resets_sessions_that_carry_no_routes(capsys):
     assert aws.commands.count(failover.BGP_RESET) == 1
     assert now[0] >= failover.SILENT_AFTER
     assert "resetting them" in capsys.readouterr().out
+
+
+VPN = {
+    "router_instance_id": "i-r",
+    "connection_id": "vpn-1",
+    "tunnels": [{"aws": "169.254.10.1"}, {"aws": "169.254.11.1"}],
+}
+
+
+def test_wait_waits_for_the_router_setup_to_finish():
+    aws = SilentAWS(ready=("running\n", "running\n", "ready\n"))
+    aws.commands.append(failover.BGP_RESET)  # routes from the start
+    now = [0.0]
+
+    def sleep(seconds):
+        now[0] += seconds
+
+    failover.wait_ready(aws, aws, VPN, sleep=sleep, clock=lambda: now[0])
+    assert aws.commands.count(failover.ROUTER_READY) == 3
+
+
+@pytest.mark.parametrize("state", ["error", "done", "degraded done"])
+def test_wait_fails_at_once_when_the_router_setup_stopped(state):
+    tail = "fatal error: auto-trust-anchor-file does not exist"
+    aws = SilentAWS(ready=(f"{state}\n{tail}\n",))
+    aws.commands.append(failover.BGP_RESET)
+    with pytest.raises(failover.RunnerError, match="auto-trust-anchor"):
+        failover.wait_ready(aws, aws, VPN, sleep=lambda _: None, clock=lambda: 0.0)
+    assert aws.commands.count(failover.ROUTER_READY) == 1

@@ -181,7 +181,7 @@ resource "aws_vpc_security_group_egress_rule" "onprem_host_dns" {
   for_each = toset(["udp", "tcp"])
 
   security_group_id = aws_security_group.host["onprem"].id
-  description       = "DNS to on-prem's server on the router"
+  description       = "DNS to the on-prem DNS server on the router"
   ip_protocol       = each.key
   from_port         = local.dns_port
   to_port           = local.dns_port

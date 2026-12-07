@@ -18,6 +18,7 @@ from a report in [`results/`](results/), with the time it was taken.
 | M3 | 20 Nov | A two-tunnel site-to-site VPN with BGP to a simulated on-prem network (strongSwan and FRR on a t4g.micro), and a failover test |
 | M4 | 23 Nov | A consumer VPC that overlaps spoke A and reaches it through PrivateLink; flow logs in S3 queried with Athena; Reachability Analyzer |
 | M5 | 24 Nov | The whole lab end to end, left for the reaper to clear |
+| M6 | 7 Dec | Hybrid DNS: a Route 53 private zone, unbound on the on-prem router, Resolver endpoints between them; seven matrix rows that connect by name |
 
 Segmentation is done with Transit Gateway route tables, not security groups
 alone: each spoke's table blackholes the private ranges and propagates only
@@ -56,7 +57,7 @@ once with "No route to host", because inside the consumer that address is
 local. Routing cannot connect overlapping ranges; PrivateLink does not need
 to.
 
-**VPN failover.** Twelve runs over three sessions, cutting tunnel 1 by dropping
+**VPN failover.** Fifteen runs over four sessions, cutting tunnel 1 by dropping
 its traffic on the router so neither side says goodbye:
 
 | Session | Outage (median, range) | BGP detection (range) | Failback |
@@ -65,6 +66,7 @@ its traffic on the router so neither side says goodbye:
 | M5, 24 Nov | 39.3 s (37.8 to 45.8) | 21.6 to 29.3 s | no loss; BGP back in 3 to 4 s |
 | 6 Dec | 43.3 s (36.3 to 44.3) | 23.3 to 25.7 s | no loss; BGP back in 5 to 7 s, once 47 s |
 | 6 Dec, connect timer 5 s | 35.3 s (33.3 to 36.8) | 21.7 to 23.9 s | no loss; BGP back in under 1 s |
+| M6, 7 Dec, timer from boot | 45.8 s (38.8 to 45.8) | 21.2 to 29.2 s | no loss; BGP back in 1 to 5 s |
 
 Detection is AWS's 30 s BGP hold timer less the time since the last
 keepalive; AWS does not offer BFD on VPN tunnels, so that is the floor. The
@@ -78,7 +80,9 @@ within 0.1 s of the restore every time; the router's BGP log showed the
 session coming up exactly 121 s after it went down, FRR's default
 connect-retry timer. Usually AWS reopens the session first and failback is
 quick; when it does not, the router waits out its own 120 s. Retrying every
-5 s brought BGP back in under a second in all three runs that followed.
+5 s brought BGP back in under a second in all three runs that followed,
+and within one retry, 5.1 s at most, in the three on 7 December, with the
+setting in the router's script from boot.
 
 ## What went wrong
 
@@ -142,6 +146,28 @@ The lesson is about tests more than reapers: the unit tests ran against
 moto, which never refused to delete a load balancer. Only the real account
 did.
 
+M6 took that lesson first. Before deploying hybrid DNS, one expired
+Resolver endpoint with an associated forwarding rule was left to the reaper
+in a throwaway VPC. The order worked (disassociate, delete the rule, delete
+the endpoint), but the endpoint then stopped in `ACTION_NEEDED`, still
+billed, while the reaper reported it deleted. CloudTrail showed why: Route
+53 Resolver deletes an endpoint's network interfaces with the caller's own
+credentials, and the reaper could not delete network interfaces. Neither
+moto nor the documentation shows this. The reaper and the boundary now
+allow it only when an AWS service makes the call, and a second fixture went
+in one run
+([reaper-resolver-2026-12-07T1520Z](results/reaper-resolver-2026-12-07T1520Z.md)).
+
+The M6 session then failed twice before passing. EC2 refused six security
+group rules over an apostrophe in their descriptions, which validate and
+plan do not check. Then four of the seven DNS rows failed: unbound had never
+started, because Ubuntu's default configuration wants a DNSSEC root key
+from a package the router does not install. The matrix's wait had checked
+tunnels and BGP, which were fine; it now also waits for the router's setup
+to finish, and fails with the router's log if it stopped. The matrix design
+held: a `routing` deny whose name did not resolve failed with the others
+rather than passing as a deny.
+
 ## What it cost
 
 | Session | Lab up | Estimate | Billed (before credits) |
@@ -152,6 +178,7 @@ did.
 | M5, 24 Nov | 1.1 h, two resources 1.8 h | ~$0.70 | $0.549 |
 | November | | ~$2.04 | $1.033 |
 | Reaper rerun, 6 Dec | 1.3 h | ~$0.60 | not in yet |
+| M6, 7 Dec | 0.6 h, test endpoints 0.4 h | ~$0.70 | not in yet |
 
 All of it was covered by AWS credits, and every session came in at half
 the estimate or less. November's final bill still has two things that do

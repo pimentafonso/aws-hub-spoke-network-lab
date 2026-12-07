@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 790" width="1000" height="790" role="img" aria-labelledby="title desc">
   <title id="title">aws-hub-spoke-network-lab architecture</title>
-  <desc id="desc">Target architecture in eu-west-1. A hub VPC (10.0.0.0/16 with IPv6) holds an internet gateway, an egress-only internet gateway, a NAT Gateway, a NAT instance and a shared-services test host, and attaches to a Transit Gateway with four route tables: hub, spoke A, spoke B and vpn. Spoke A (10.1.0.0/16) holds an NLB behind a PrivateLink endpoint service and a test host; spoke B (10.2.0.0/16) holds a test host. Spokes reach the hub and the IPv4 internet through the hub's NAT but not each other; IPv6 leaves each VPC through its own egress-only internet gateway. A simulated on-premises VPC (172.16.0.0/16) runs strongSwan and FRR and connects over a site-to-site VPN with two tunnels and BGP; it reaches spoke A but not spoke B. A consumer VPC that reuses spoke A's CIDR reaches spoke A's service only through a PrivateLink endpoint. Evidence comes from a connectivity matrix run through SSM, VPC Flow Logs queried with Athena, and Reachability Analyzer. The always-on account root is built: GitHub Actions, a read-only plan role through the existing OIDC provider, S3 state, a TTL reaper Lambda and a budget. The M2 network (VPCs, Transit Gateway, both NAT options, test hosts and the matrix runner) and the M3 VPN with the simulated on-premises router are built; on 20 November 2026 all 16 M3 matrix checks passed and three tunnel failovers had a median outage of 41.3 seconds. The M4 PrivateLink service, consumer VPC, flow logs and Reachability Analyzer are built too; on 23 November 2026 all 19 matrix checks passed, the flow logs confirmed all 15 rows that stay inside the lab, and Reachability Analyzer blamed the expected layer on all 3 paths. On 24 November 2026 (M5) the whole lab ran end to end: 19 of 19 matrix checks and 15 of 15 flow log rows passed, three more failovers had a median outage of 39.3 seconds, and the lab was left for the TTL reaper, which deleted 27 of 29 billable resources and missed the NLB behind the endpoint service and the VPN router's Elastic IP; both gaps are fixed and tested.</desc>
+  <desc id="desc">Target architecture in eu-west-1. A hub VPC (10.0.0.0/16 with IPv6) holds an internet gateway, an egress-only internet gateway, a NAT Gateway, a NAT instance and a shared-services test host, and attaches to a Transit Gateway with four route tables: hub, spoke A, spoke B and vpn. Spoke A (10.1.0.0/16) holds an NLB behind a PrivateLink endpoint service and a test host; spoke B (10.2.0.0/16) holds a test host. Spokes reach the hub and the IPv4 internet through the hub's NAT but not each other; IPv6 leaves each VPC through its own egress-only internet gateway. A simulated on-premises VPC (172.16.0.0/16) runs strongSwan and FRR and connects over a site-to-site VPN with two tunnels and BGP; it reaches spoke A but not spoke B. A consumer VPC that reuses spoke A's CIDR reaches spoke A's service only through a PrivateLink endpoint. Evidence comes from a connectivity matrix run through SSM, VPC Flow Logs queried with Athena, and Reachability Analyzer. The always-on account root is built: GitHub Actions, a read-only plan role through the existing OIDC provider, S3 state, a TTL reaper Lambda and a budget. The M2 network (VPCs, Transit Gateway, both NAT options, test hosts and the matrix runner) and the M3 VPN with the simulated on-premises router are built; on 20 November 2026 all 16 M3 matrix checks passed and three tunnel failovers had a median outage of 41.3 seconds. The M4 PrivateLink service, consumer VPC, flow logs and Reachability Analyzer are built too; on 23 November 2026 all 19 matrix checks passed, the flow logs confirmed all 15 rows that stay inside the lab, and Reachability Analyzer blamed the expected layer on all 3 paths. On 24 November 2026 (M5) the whole lab ran end to end: 19 of 19 matrix checks and 15 of 15 flow log rows passed, three more failovers had a median outage of 39.3 seconds, and the lab was left for the TTL reaper, which deleted 27 of 29 billable resources and missed the NLB behind the endpoint service and the VPN router's Elastic IP; both gaps are fixed and tested. On 7 December 2026 (M6) hybrid DNS was added: a Route 53 private hosted zone for the hub and both spokes, unbound on the on-prem router, and Route 53 Resolver inbound and outbound endpoints in the hub that carry queries between them over the VPN. All 26 matrix checks passed, seven of them by DNS name, and the flow logs confirmed all 20 rows that stay inside the lab.</desc>
   <style>
     .bg { fill: #f4f6f8; }
     .box { fill: #ffffff; stroke: #5b6774; stroke-width: 1.3; stroke-dasharray: 5 4; }
@@ -14,6 +14,7 @@
     .e.vpn { stroke-dasharray: 2 3; stroke-width: 1.6; }
     .e.next { stroke: #b4660b; }
     .e.deny { stroke: #b3261e; stroke-dasharray: 5 4; }
+    .e.dns { stroke-dasharray: 1 3; stroke-width: 1.8; }
     .el.deny { fill: #b3261e; }
     .head { fill: #16202b; }
     @media (prefers-color-scheme: dark) {
@@ -39,7 +40,7 @@
             </marker>
           </defs>
 
-          <text class="z" x="20" y="34">aws-hub-spoke-network-lab · target · one session in eu-west-1 · Terraform · M5 tested 24 Nov 2026</text>
+          <text class="z" x="20" y="34">aws-hub-spoke-network-lab · target · one session in eu-west-1 · Terraform · M6 tested 7 Dec 2026</text>
 
           <!-- Internet -->
           <rect class="box built" x="420" y="48" width="160" height="40" rx="6"/>
@@ -47,8 +48,8 @@
           <line class="e" x1="500" y1="88" x2="500" y2="108" marker-end="url(#a1)"/>
 
           <!-- Hub VPC -->
-          <rect class="zone" x="200" y="110" width="600" height="105" rx="10"/>
-          <text class="z" x="216" y="131">Hub VPC · 10.0.0.0/16 + IPv6 /56 · shared services and egress</text>
+          <rect class="zone" x="20" y="110" width="960" height="105" rx="10"/>
+          <text class="z" x="36" y="131">Hub VPC · 10.0.0.0/16 + IPv6 /56 · shared services and egress</text>
           <rect class="box built" x="215" y="142" width="140" height="56" rx="6"/>
           <text class="t" x="285" y="165" text-anchor="middle">IGW + EIGW</text>
           <text class="s" x="285" y="183" text-anchor="middle">IPv4 in/out · IPv6 out</text>
@@ -61,6 +62,12 @@
           <rect class="box built" x="660" y="142" width="125" height="56" rx="6"/>
           <text class="t" x="722" y="165" text-anchor="middle">Shared svc</text>
           <text class="s" x="722" y="183" text-anchor="middle">test host</text>
+          <rect class="box built" x="35" y="142" width="160" height="56" rx="6"/>
+          <text class="t" x="115" y="165" text-anchor="middle">Private zone</text>
+          <text class="s" x="115" y="183" text-anchor="middle">aws.nwlab.internal</text>
+          <rect class="box built" x="805" y="142" width="160" height="56" rx="6"/>
+          <text class="t" x="885" y="165" text-anchor="middle">Resolver endpoints</text>
+          <text class="s" x="885" y="183" text-anchor="middle">in + out · $0.50/h</text>
 
           <!-- Transit Gateway -->
           <line class="e" x1="500" y1="215" x2="500" y2="253" marker-start="url(#a1)" marker-end="url(#a1)"/>
@@ -72,6 +79,9 @@
           <line class="e" x1="500" y1="315" x2="500" y2="368" marker-end="url(#a1)"/>
           <path class="e vpn" d="M580,315 L580,340 L830,340 L830,368" marker-end="url(#a1)"/>
           <text class="el" x="705" y="358" text-anchor="middle">VPN · 2 tunnels · BGP</text>
+          <line class="e dns" x1="952" y1="200" x2="952" y2="400" marker-start="url(#a1)" marker-end="url(#a1)"/>
+          <text class="el" x="944" y="290" text-anchor="end">DNS over</text>
+          <text class="el" x="944" y="304" text-anchor="end">the VPN</text>
 
           <!-- Spokes and on-prem -->
           <rect class="zone" x="20" y="370" width="300" height="110" rx="10"/>
@@ -92,8 +102,8 @@
           <rect class="zone" x="680" y="370" width="300" height="110" rx="10"/>
           <text class="z" x="696" y="391">On-prem (simulated) · 172.16.0.0/16</text>
           <rect class="box built" x="700" y="402" width="260" height="56" rx="6"/>
-          <text class="t" x="830" y="425" text-anchor="middle">strongSwan + FRR</text>
-          <text class="s" x="830" y="443" text-anchor="middle">t4g.micro · failover 38 to 46 s</text>
+          <text class="t" x="830" y="425" text-anchor="middle">strongSwan · FRR · unbound</text>
+          <text class="s" x="830" y="443" text-anchor="middle">DNS server · failover 33 to 46 s</text>
 
           <!-- Expected denies -->
           <line class="e deny" x1="305" y1="466" x2="420" y2="466"/>
@@ -114,10 +124,10 @@
           <text class="z" x="366" y="541">Evidence</text>
           <rect class="box built" x="365" y="552" width="190" height="56" rx="6"/>
           <text class="t" x="460" y="575" text-anchor="middle">Matrix runner</text>
-          <text class="s" x="460" y="593" text-anchor="middle">SSM · M5: 19 of 19 pass</text>
+          <text class="s" x="460" y="593" text-anchor="middle">SSM · M6: 26 of 26 pass</text>
           <rect class="box built" x="570" y="552" width="200" height="56" rx="6"/>
           <text class="t" x="670" y="575" text-anchor="middle">Flow logs → S3 → Athena</text>
-          <text class="s" x="670" y="593" text-anchor="middle">15 of 15 rows confirmed</text>
+          <text class="s" x="670" y="593" text-anchor="middle">M6: 20 of 20 confirmed</text>
           <rect class="box built" x="785" y="552" width="180" height="56" rx="6"/>
           <text class="t" x="875" y="575" text-anchor="middle">Reachability Analyzer</text>
           <text class="s" x="875" y="593" text-anchor="middle">M4: 3 of 3 right layer</text>
@@ -135,7 +145,7 @@
           <text class="s" x="487" y="715" text-anchor="middle">use_lockfile</text>
           <rect class="box built" x="585" y="674" width="205" height="56" rx="6"/>
           <text class="t" x="687" y="697" text-anchor="middle">TTL reaper</text>
-          <text class="s" x="687" y="715" text-anchor="middle">15 min · M5: 27 of 29, fixed</text>
+          <text class="s" x="687" y="715" text-anchor="middle">15 min · gaps found, fixed</text>
           <rect class="box built" x="815" y="674" width="165" height="56" rx="6"/>
           <text class="t" x="897" y="697" text-anchor="middle">Budget alarm</text>
           <text class="s" x="897" y="715" text-anchor="middle">$10/month on the tag</text>
