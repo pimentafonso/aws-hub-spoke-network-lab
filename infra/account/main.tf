@@ -99,6 +99,19 @@ data "aws_iam_policy_document" "workload_boundary" {
     }
   }
 
+  # Deleting a Resolver endpoint, Route 53 Resolver deletes the endpoint's
+  # network interfaces with the caller's own credentials. They carry no tags.
+  statement {
+    sid       = "DeleteInterfacesThroughServices"
+    actions   = ["ec2:DeleteNetworkInterface"]
+    resources = ["${local.ec2_arn}:network-interface/*"]
+    condition {
+      test     = "Bool"
+      variable = "aws:ViaAWSService"
+      values   = ["true"]
+    }
+  }
+
   statement {
     sid       = "PublishAlerts"
     actions   = ["sns:Publish"]
