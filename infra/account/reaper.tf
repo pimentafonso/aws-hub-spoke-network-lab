@@ -133,6 +133,22 @@ data "aws_iam_policy_document" "reaper" {
     }
   }
 
+  # Route 53 Resolver deletes an endpoint's network interfaces with the
+  # caller's credentials (CloudTrail shows them called via the service).
+  # Without this the endpoint stops in ACTION_NEEDED, still billed. The
+  # interfaces carry no tags, so the condition is that a service makes the
+  # call: the reaper cannot delete an interface by calling EC2 itself.
+  statement {
+    sid       = "DeleteResolverInterfaces"
+    actions   = ["ec2:DeleteNetworkInterface"]
+    resources = ["${local.ec2_arn}:network-interface/*"]
+    condition {
+      test     = "Bool"
+      variable = "aws:ViaAWSService"
+      values   = ["true"]
+    }
+  }
+
   statement {
     sid       = "Report"
     actions   = ["sns:Publish"]

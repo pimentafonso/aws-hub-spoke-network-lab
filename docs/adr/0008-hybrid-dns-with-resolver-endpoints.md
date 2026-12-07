@@ -81,6 +81,15 @@ deny, and a wrong answer cannot pass as an allow.
   these deletes only on resources with the lab's tag. Moto models both
   refusals, but M5 showed that moto is not AWS: the order is tested against
   the real account before the full lab relies on it.
+- That test (7 December) found what neither moto nor the documentation shows.
+  The order held, but Route 53 Resolver deletes an endpoint's network
+  interfaces with the caller's own credentials, and the reaper could not:
+  the endpoint stopped in `ACTION_NEEDED`, still billed, while the reaper
+  reported it deleted. The reaper and the boundary now allow
+  `ec2:DeleteNetworkInterface` only through an AWS service
+  (`aws:ViaAWSService`); the interfaces carry no tags to scope it by, and
+  `aws:CalledVia` does not cover Route 53 Resolver. An endpoint in
+  `ACTION_NEEDED` is retried by the next run.
 - The private hosted zone is left to `lab.sh destroy`: it bills by the month,
   $0.50, and not at all if deleted within 12 hours.
 - Route 53 is a global service. The GitHub plan role's region guard rail now
