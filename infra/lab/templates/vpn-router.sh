@@ -198,6 +198,10 @@ forward-zone:
   forward-addr: ${ip}
 %{ endfor ~}
 EOF
+# Ubuntu's default points unbound at a DNSSEC root key from dns-root-data, a
+# recommended package that --no-install-recommends leaves out, so unbound
+# would not start. It only serves the lab's own unsigned zones: no validation.
+rm -f /etc/unbound/unbound.conf.d/root-auto-trust-anchor-file.conf
 unbound-checkconf
 systemctl enable unbound
 systemctl restart unbound

@@ -361,6 +361,28 @@ BGP_RESET = "vtysh -c 'clear ip bgp *'"
 SILENT_AFTER = 120.0
 
 
+# The router's script touches the marker as its last step (templates/vpn-router.sh).
+# BGP can be up while a later step has failed: on 7 December 2026 unbound did
+# not start, and the matrix showed it only as names that did not resolve.
+ROUTER_READY = (
+    "if [ -f /var/lib/nwlab-router-ready ]; then echo ready; "
+    "else cloud-init status 2>/dev/null | sed -n 's/^status: //p'; "
+    "tail -n 5 /var/log/nwlab-router.log; fi"
+)
+
+
+def router_ready(output: str) -> bool:
+    """True once the router's setup has finished; raises if it failed."""
+    lines = output.strip().splitlines()
+    state = lines[0].strip() if lines else ""
+    if state == "ready":
+        return True
+    if "error" in state or state.endswith("done"):
+        log = "\n".join(lines[1:])
+        raise RunnerError(f"the router's setup stopped (cloud-init: {state}):\n{log}")
+    return False
+
+
 def tunnel_status(ec2: Any, connection_id: str) -> dict[str, str]:
     """AWS's view: tunnel outside address -> UP or DOWN."""
     vpn = ec2.describe_vpn_connections(VpnConnectionIds=[connection_id])["VpnConnections"][0]
@@ -375,7 +397,8 @@ def wait_ready(
     sleep: Callable[[float], None] = _sleep,
     clock: Callable[[], float] = time.monotonic,
 ) -> None:
-    """Wait until AWS reports both tunnels UP and both sessions carry routes.
+    """Wait until AWS reports both tunnels UP, both sessions carry routes and
+    the router's setup has finished.
 
     If both sessions are up but AWS has sent no routes for SILENT_AFTER
     seconds, reset them once.
@@ -391,7 +414,9 @@ def wait_ready(
         up = set(status.values()) == {"UP"} and len(status) == len(vpn["tunnels"])
         if up:
             summary = run_command(ssm, router, BGP_SUMMARY, sleep=sleep)
-            if peers <= established(summary, with_routes=True):
+            if peers <= established(summary, with_routes=True) and router_ready(
+                run_command(ssm, router, ROUTER_READY, sleep=sleep)
+            ):
                 return
             if peers <= established(summary):
                 silent_since = silent_since if silent_since is not None else clock()

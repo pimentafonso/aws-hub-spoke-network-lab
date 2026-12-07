@@ -1,0 +1,255 @@
+# run 1: cut 15:50:52.834 UTC, restored 15:52:28.053 UTC
+2026-12-07T15:50:28.489387+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:50:28.489915+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 40 [ ]
+2026-12-07T15:50:28.489957+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 40 [ ]
+2026-12-07T15:50:28.489996+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:50:38.489806+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:50:38.489852+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 41 [ ]
+2026-12-07T15:50:38.489879+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 41 [ ]
+2026-12-07T15:50:38.489915+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:50:48.490335+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:50:48.490379+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 42 [ ]
+2026-12-07T15:50:48.490408+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 42 [ ]
+2026-12-07T15:50:48.490445+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:51:02.548062+00:00 ip-172-16-128-254 charon-systemd[2145]: sending DPD request
+2026-12-07T15:51:02.548109+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL request 2 [ ]
+2026-12-07T15:51:02.548156+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:51:06.548436+00:00 ip-172-16-128-254 charon-systemd[2145]: retransmit 1 of request with message ID 2
+2026-12-07T15:51:06.548475+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:51:13.748748+00:00 ip-172-16-128-254 charon-systemd[2145]: retransmit 2 of request with message ID 2
+2026-12-07T15:51:13.748787+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:51:26.709063+00:00 ip-172-16-128-254 charon-systemd[2145]: retransmit 3 of request with message ID 2
+2026-12-07T15:51:26.709103+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:51:50.037379+00:00 ip-172-16-128-254 charon-systemd[2145]: retransmit 4 of request with message ID 2
+2026-12-07T15:51:50.037417+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:52:28.091992+00:00 ip-172-16-128-254 charon-systemd[2145]: initiating IKE_SA tunnel1[3] to 34.250.30.38
+2026-12-07T15:52:28.106789+00:00 ip-172-16-128-254 charon-systemd[2145]: generating IKE_SA_INIT request 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) N(FRAG_
+2026-12-07T15:52:28.106847+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[500] to 34.250.30.38[500] (462 bytes)
+2026-12-07T15:52:28.112927+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[500] to 172.16.128.254[500] (456 bytes)
+2026-12-07T15:52:28.113004+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed IKE_SA_INIT response 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) N(FRAG_SUP
+2026-12-07T15:52:28.113063+00:00 ip-172-16-128-254 charon-systemd[2145]: selected proposal: IKE:AES_CBC_256/HMAC_SHA2_256_128/PRF_HMAC_SHA2_256/MODP_2
+2026-12-07T15:52:28.113488+00:00 ip-172-16-128-254 charon-systemd[2145]: local host is behind NAT, sending keep alives
+2026-12-07T15:52:28.113712+00:00 ip-172-16-128-254 charon-systemd[2145]: remote host is behind NAT
+2026-12-07T15:52:28.128854+00:00 ip-172-16-128-254 charon-systemd[2145]: authentication of '108.133.2.113' (myself) with pre-shared key
+2026-12-07T15:52:28.129125+00:00 ip-172-16-128-254 charon-systemd[2145]: establishing CHILD_SA tunnel1{3}
+2026-12-07T15:52:28.129351+00:00 ip-172-16-128-254 charon-systemd[2145]: generating IKE_AUTH request 1 [ IDi N(INIT_CONTACT) IDr AUTH SA TSi TSr N(EAP
+2026-12-07T15:52:28.129585+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (256 bytes)
+2026-12-07T15:52:28.194443+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (224 bytes)
+2026-12-07T15:52:28.194717+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed IKE_AUTH response 1 [ IDr AUTH SA TSi TSr ]
+2026-12-07T15:52:28.194784+00:00 ip-172-16-128-254 charon-systemd[2145]: authentication of '34.250.30.38' with pre-shared key successful
+2026-12-07T15:52:28.194817+00:00 ip-172-16-128-254 charon-systemd[2145]: IKE_SA tunnel1[3] established between 172.16.128.254[108.133.2.113]...34.250.
+2026-12-07T15:52:28.194837+00:00 ip-172-16-128-254 charon-systemd[2145]: scheduling rekeying in 14027s
+2026-12-07T15:52:28.194850+00:00 ip-172-16-128-254 charon-systemd[2145]: maximum IKE_SA lifetime 15467s
+2026-12-07T15:52:28.194910+00:00 ip-172-16-128-254 charon-systemd[2145]: selected proposal: ESP:AES_CBC_256/HMAC_SHA2_256_128/NO_EXT_SEQ
+2026-12-07T15:52:28.195148+00:00 ip-172-16-128-254 charon-systemd[2145]: CHILD_SA tunnel1{3} established with SPIs c6008e5b_i ccf6646a_o and TS 0.0.0.
+2026-12-07T15:52:38.131454+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:52:38.131503+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 0 [ ]
+2026-12-07T15:52:38.131532+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 0 [ ]
+2026-12-07T15:52:38.131572+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:52:48.131885+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:52:48.131932+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 1 [ ]
+2026-12-07T15:52:48.131961+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 1 [ ]
+2026-12-07T15:52:48.132001+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:52:58.132295+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:52:58.132341+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 2 [ ]
+2026-12-07T15:52:58.132369+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 2 [ ]
+2026-12-07T15:52:58.132418+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:53:08.132701+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:53:08.132748+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 3 [ ]
+2026-12-07T15:53:08.132776+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 3 [ ]
+2026-12-07T15:53:08.132815+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:53:18.133056+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:53:18.133103+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 4 [ ]
+2026-12-07T15:53:18.133131+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 4 [ ]
+2026-12-07T15:53:18.133167+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:53:28.133515+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:53:28.133562+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 5 [ ]
+2026-12-07T15:53:28.133608+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 5 [ ]
+2026-12-07T15:53:28.133651+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:53:38.133887+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:53:38.133934+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 6 [ ]
+2026-12-07T15:53:38.133966+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 6 [ ]
+2026-12-07T15:53:38.134005+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:53:48.134324+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:53:48.134369+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 7 [ ]
+2026-12-07T15:53:48.134397+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 7 [ ]
+2026-12-07T15:53:48.134434+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:53:58.134699+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:53:58.134750+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 8 [ ]
+2026-12-07T15:53:58.134793+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 8 [ ]
+2026-12-07T15:53:58.134834+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:54:08.135069+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:54:08.135113+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 9 [ ]
+2026-12-07T15:54:08.135142+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 9 [ ]
+2026-12-07T15:54:08.135178+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+
+# run 2: cut 15:55:09.721 UTC, restored 15:56:45.027 UTC
+2026-12-07T15:54:48.136973+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:54:48.137024+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 13 [ ]
+2026-12-07T15:54:48.137055+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 13 [ ]
+2026-12-07T15:54:48.137093+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:54:58.137495+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:54:58.137554+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 14 [ ]
+2026-12-07T15:54:58.137618+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 14 [ ]
+2026-12-07T15:54:58.137679+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:55:08.137835+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:55:08.137882+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 15 [ ]
+2026-12-07T15:55:08.137910+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 15 [ ]
+2026-12-07T15:55:08.137949+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:55:19.199581+00:00 ip-172-16-128-254 charon-systemd[2145]: sending DPD request
+2026-12-07T15:55:19.199643+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL request 2 [ ]
+2026-12-07T15:55:19.199691+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:55:23.199976+00:00 ip-172-16-128-254 charon-systemd[2145]: retransmit 1 of request with message ID 2
+2026-12-07T15:55:23.200016+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:55:30.400272+00:00 ip-172-16-128-254 charon-systemd[2145]: retransmit 2 of request with message ID 2
+2026-12-07T15:55:30.400308+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:55:43.360627+00:00 ip-172-16-128-254 charon-systemd[2145]: retransmit 3 of request with message ID 2
+2026-12-07T15:55:43.360662+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:56:06.688934+00:00 ip-172-16-128-254 charon-systemd[2145]: retransmit 4 of request with message ID 2
+2026-12-07T15:56:06.688972+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:56:45.084717+00:00 ip-172-16-128-254 charon-systemd[2145]: initiating IKE_SA tunnel1[4] to 34.250.30.38
+2026-12-07T15:56:45.101103+00:00 ip-172-16-128-254 charon-systemd[2145]: generating IKE_SA_INIT request 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) N(FRAG_
+2026-12-07T15:56:45.101170+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[500] to 34.250.30.38[500] (462 bytes)
+2026-12-07T15:56:45.112424+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[500] to 172.16.128.254[500] (456 bytes)
+2026-12-07T15:56:45.112492+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed IKE_SA_INIT response 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) N(FRAG_SUP
+2026-12-07T15:56:45.112554+00:00 ip-172-16-128-254 charon-systemd[2145]: selected proposal: IKE:AES_CBC_256/HMAC_SHA2_256_128/PRF_HMAC_SHA2_256/MODP_2
+2026-12-07T15:56:45.112588+00:00 ip-172-16-128-254 charon-systemd[2145]: local host is behind NAT, sending keep alives
+2026-12-07T15:56:45.112786+00:00 ip-172-16-128-254 charon-systemd[2145]: remote host is behind NAT
+2026-12-07T15:56:45.133423+00:00 ip-172-16-128-254 charon-systemd[2145]: authentication of '108.133.2.113' (myself) with pre-shared key
+2026-12-07T15:56:45.133519+00:00 ip-172-16-128-254 charon-systemd[2145]: establishing CHILD_SA tunnel1{4}
+2026-12-07T15:56:45.133640+00:00 ip-172-16-128-254 charon-systemd[2145]: generating IKE_AUTH request 1 [ IDi N(INIT_CONTACT) IDr AUTH SA TSi TSr N(EAP
+2026-12-07T15:56:45.133712+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (256 bytes)
+2026-12-07T15:56:45.201293+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (224 bytes)
+2026-12-07T15:56:45.201723+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed IKE_AUTH response 1 [ IDr AUTH SA TSi TSr ]
+2026-12-07T15:56:45.201816+00:00 ip-172-16-128-254 charon-systemd[2145]: authentication of '34.250.30.38' with pre-shared key successful
+2026-12-07T15:56:45.203181+00:00 ip-172-16-128-254 charon-systemd[2145]: IKE_SA tunnel1[4] established between 172.16.128.254[108.133.2.113]...34.250.
+2026-12-07T15:56:45.206053+00:00 ip-172-16-128-254 charon-systemd[2145]: scheduling rekeying in 13341s
+2026-12-07T15:56:45.206128+00:00 ip-172-16-128-254 charon-systemd[2145]: maximum IKE_SA lifetime 14781s
+2026-12-07T15:56:45.206233+00:00 ip-172-16-128-254 charon-systemd[2145]: selected proposal: ESP:AES_CBC_256/HMAC_SHA2_256_128/NO_EXT_SEQ
+2026-12-07T15:56:45.206512+00:00 ip-172-16-128-254 charon-systemd[2145]: CHILD_SA tunnel1{4} established with SPIs c9620faa_i cbf05d09_o and TS 0.0.0.
+2026-12-07T15:56:55.135457+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:56:55.135506+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 0 [ ]
+2026-12-07T15:56:55.135533+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 0 [ ]
+2026-12-07T15:56:55.135571+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:57:05.135856+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:57:05.135900+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 1 [ ]
+2026-12-07T15:57:05.135929+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 1 [ ]
+2026-12-07T15:57:05.135967+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:57:15.136335+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:57:15.136380+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 2 [ ]
+2026-12-07T15:57:15.136423+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 2 [ ]
+2026-12-07T15:57:15.136489+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:57:25.136754+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:57:25.136799+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 3 [ ]
+2026-12-07T15:57:25.136861+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 3 [ ]
+2026-12-07T15:57:25.136899+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:57:35.137080+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:57:35.137125+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 4 [ ]
+2026-12-07T15:57:35.137154+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 4 [ ]
+2026-12-07T15:57:35.137192+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:57:45.140748+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:57:45.140790+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 5 [ ]
+2026-12-07T15:57:45.140822+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 5 [ ]
+2026-12-07T15:57:45.140865+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:57:55.137858+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:57:55.137910+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 6 [ ]
+2026-12-07T15:57:55.137940+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 6 [ ]
+2026-12-07T15:57:55.137980+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:58:05.138288+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:58:05.138332+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 7 [ ]
+2026-12-07T15:58:05.138361+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 7 [ ]
+2026-12-07T15:58:05.138399+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:58:15.138817+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:58:15.138861+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 8 [ ]
+2026-12-07T15:58:15.138890+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 8 [ ]
+2026-12-07T15:58:15.138928+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:58:25.139275+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:58:25.139322+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 9 [ ]
+2026-12-07T15:58:25.139357+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 9 [ ]
+2026-12-07T15:58:25.139403+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+
+# run 3: cut 15:59:27.249 UTC, restored 16:01:01.964 UTC
+2026-12-07T15:59:05.140803+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:59:05.140850+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 13 [ ]
+2026-12-07T15:59:05.140878+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 13 [ ]
+2026-12-07T15:59:05.140915+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:59:15.141504+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:59:15.141552+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 14 [ ]
+2026-12-07T15:59:15.141581+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 14 [ ]
+2026-12-07T15:59:15.141635+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:59:25.141789+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T15:59:25.141834+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 15 [ ]
+2026-12-07T15:59:25.141862+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 15 [ ]
+2026-12-07T15:59:25.141900+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:59:37.210980+00:00 ip-172-16-128-254 charon-systemd[2145]: sending DPD request
+2026-12-07T15:59:37.211026+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL request 2 [ ]
+2026-12-07T15:59:37.211073+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:59:41.211338+00:00 ip-172-16-128-254 charon-systemd[2145]: retransmit 1 of request with message ID 2
+2026-12-07T15:59:41.211379+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T15:59:48.411657+00:00 ip-172-16-128-254 charon-systemd[2145]: retransmit 2 of request with message ID 2
+2026-12-07T15:59:48.411694+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T16:00:01.372012+00:00 ip-172-16-128-254 charon-systemd[2145]: retransmit 3 of request with message ID 2
+2026-12-07T16:00:01.372050+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T16:00:24.700329+00:00 ip-172-16-128-254 charon-systemd[2145]: retransmit 4 of request with message ID 2
+2026-12-07T16:00:24.700366+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T16:01:02.000445+00:00 ip-172-16-128-254 charon-systemd[2145]: initiating IKE_SA tunnel1[5] to 34.250.30.38
+2026-12-07T16:01:02.016017+00:00 ip-172-16-128-254 charon-systemd[2145]: generating IKE_SA_INIT request 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) N(FRAG_
+2026-12-07T16:01:02.016076+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[500] to 34.250.30.38[500] (462 bytes)
+2026-12-07T16:01:02.058543+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[500] to 172.16.128.254[500] (456 bytes)
+2026-12-07T16:01:02.058626+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed IKE_SA_INIT response 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) N(FRAG_SUP
+2026-12-07T16:01:02.058702+00:00 ip-172-16-128-254 charon-systemd[2145]: selected proposal: IKE:AES_CBC_256/HMAC_SHA2_256_128/PRF_HMAC_SHA2_256/MODP_2
+2026-12-07T16:01:02.058734+00:00 ip-172-16-128-254 charon-systemd[2145]: local host is behind NAT, sending keep alives
+2026-12-07T16:01:02.058755+00:00 ip-172-16-128-254 charon-systemd[2145]: remote host is behind NAT
+2026-12-07T16:01:02.073471+00:00 ip-172-16-128-254 charon-systemd[2145]: authentication of '108.133.2.113' (myself) with pre-shared key
+2026-12-07T16:01:02.073542+00:00 ip-172-16-128-254 charon-systemd[2145]: establishing CHILD_SA tunnel1{5}
+2026-12-07T16:01:02.073643+00:00 ip-172-16-128-254 charon-systemd[2145]: generating IKE_AUTH request 1 [ IDi N(INIT_CONTACT) IDr AUTH SA TSi TSr N(EAP
+2026-12-07T16:01:02.073708+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (256 bytes)
+2026-12-07T16:01:02.316046+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (224 bytes)
+2026-12-07T16:01:02.316264+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed IKE_AUTH response 1 [ IDr AUTH SA TSi TSr ]
+2026-12-07T16:01:02.316354+00:00 ip-172-16-128-254 charon-systemd[2145]: authentication of '34.250.30.38' with pre-shared key successful
+2026-12-07T16:01:02.316402+00:00 ip-172-16-128-254 charon-systemd[2145]: IKE_SA tunnel1[5] established between 172.16.128.254[108.133.2.113]...34.250.
+2026-12-07T16:01:02.316434+00:00 ip-172-16-128-254 charon-systemd[2145]: scheduling rekeying in 13336s
+2026-12-07T16:01:02.316457+00:00 ip-172-16-128-254 charon-systemd[2145]: maximum IKE_SA lifetime 14776s
+2026-12-07T16:01:02.316529+00:00 ip-172-16-128-254 charon-systemd[2145]: selected proposal: ESP:AES_CBC_256/HMAC_SHA2_256_128/NO_EXT_SEQ
+2026-12-07T16:01:02.316919+00:00 ip-172-16-128-254 charon-systemd[2145]: CHILD_SA tunnel1{5} established with SPIs ccbb18eb_i c1f2af9a_o and TS 0.0.0.
+2026-12-07T16:01:12.090527+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T16:01:12.090577+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 0 [ ]
+2026-12-07T16:01:12.090630+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 0 [ ]
+2026-12-07T16:01:12.090672+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T16:01:22.090888+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T16:01:22.090936+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 1 [ ]
+2026-12-07T16:01:22.090964+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 1 [ ]
+2026-12-07T16:01:22.091001+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T16:01:32.091305+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T16:01:32.091356+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 2 [ ]
+2026-12-07T16:01:32.091385+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 2 [ ]
+2026-12-07T16:01:32.091424+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T16:01:42.092162+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T16:01:42.092251+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 3 [ ]
+2026-12-07T16:01:42.092286+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 3 [ ]
+2026-12-07T16:01:42.092328+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T16:01:52.092100+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T16:01:52.092145+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 4 [ ]
+2026-12-07T16:01:52.092174+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 4 [ ]
+2026-12-07T16:01:52.092222+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T16:02:02.094307+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T16:02:02.094356+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 5 [ ]
+2026-12-07T16:02:02.094385+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 5 [ ]
+2026-12-07T16:02:02.094423+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T16:02:12.094007+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T16:02:12.094055+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 6 [ ]
+2026-12-07T16:02:12.094083+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 6 [ ]
+2026-12-07T16:02:12.094121+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T16:02:22.094457+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T16:02:22.094502+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 7 [ ]
+2026-12-07T16:02:22.094532+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 7 [ ]
+2026-12-07T16:02:22.094569+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T16:02:32.094755+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T16:02:32.094803+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 8 [ ]
+2026-12-07T16:02:32.094831+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 8 [ ]
+2026-12-07T16:02:32.094869+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+2026-12-07T16:02:42.095260+00:00 ip-172-16-128-254 charon-systemd[2145]: received packet: from 34.250.30.38[4500] to 172.16.128.254[4500] (80 bytes)
+2026-12-07T16:02:42.095320+00:00 ip-172-16-128-254 charon-systemd[2145]: parsed INFORMATIONAL request 9 [ ]
+2026-12-07T16:02:42.095354+00:00 ip-172-16-128-254 charon-systemd[2145]: generating INFORMATIONAL response 9 [ ]
+2026-12-07T16:02:42.095409+00:00 ip-172-16-128-254 charon-systemd[2145]: sending packet: from 172.16.128.254[4500] to 34.250.30.38[4500] (80 bytes)
+
