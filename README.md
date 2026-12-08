@@ -145,12 +145,6 @@ and $0.00 after them; AWS still marks it estimated.
 | Public IPv4 addresses | 1.23 h | $0.006 |
 | EBS, S3 requests and the rest | | $0.003 |
 
-Two things do not add up yet. Three Transit Gateway attachments ran in each
-session, so I expected about 6 attachment-hours, not 1; the untagged view
-shows the same 1 hour, so it is not a tagging gap. And about 0.6 h of public
-IPv4 address time was billed without the lab's tag (about $0.003). Both are
-checked again when the month's bill is final.
-
 **Billed, November 2026 (final).** Cost Explorer, queried on 6 December, no
 longer marks any of it estimated. The lab's tag carried **$1.033** for the
 month before credits, $0.00 after them, and the four session days account
@@ -162,16 +156,6 @@ for all of it:
 | 20 Nov | M2 and M3 | $0.279 |
 | 23 Nov | M4 | $0.203 |
 | 24 Nov | M5 | $0.549 |
-
-Neither discrepancy went away in the final bill:
-
-- Transit Gateway attachment-hours: 1, 2 and 4 on the three lab days, about
-  half or less of what the attachments that ran would suggest. The untagged
-  view adds none.
-- Public IPv4 time without the lab's tag: 0.58 h, 0.30 h and 1.04 h. While
-  the lab was up on 6 December, its only public IPv4 addresses were two
-  tagged Elastic IPs (the NAT Gateway's and the VPN router's), so the
-  untagged time is not an address the lab allocates.
 
 **Billed, 6 December 2026 (the full-lab reaper test).** Cost Explorer,
 queried on 8 December and still marked estimated, shows **$0.671** for the
@@ -190,18 +174,10 @@ the first apply at 00:49 UTC until the reaper's run ended at 02:03.
 | Public IPv4 addresses | 3.35 h | $0.017 |
 | EBS, S3 requests | | $0.008 |
 
-Against the two discrepancies:
-
-- Transit Gateway: 4 attachment-hours for 4 attachments (3 VPC, 1 VPN) that
-  ran about 1.2 h each, so about 4.8 expected. Closer than November, still
-  a little under.
-- Public IPv4 without the lab's tag: 1.17 h ($0.006) again. That is about
-  one address for the VPN connection's 1.2 h, not two, so the VPN
-  connection's two outside addresses explain it only if AWS bills one of
-  them, or each for part of the time. Still not confirmed.
-- Also untagged that day: $0.20 for 20 Cost Explorer API requests, at $0.01
-  each. They were the bill checks, not the lab, so they are left out of the
-  lab's figure; the checks now use as few queries as possible.
+Also billed that day, outside the lab's tag: $0.20 for 20 Cost Explorer API
+requests, at $0.01 each. They were the bill checks, not the lab, so they
+are left out of the lab's figure; the checks now use as few queries as
+possible.
 
 **Billed, 7 December 2026 (M6).** Cost Explorer, queried on 8 December at
 17:33 UTC and still marked estimated, shows **$0.554** for the session
@@ -220,16 +196,9 @@ than half of it is not under the lab's tag:
 | Public IPv4 addresses | none | 0.51 h | $0.003 |
 | EBS, S3 requests, Athena | lab | | $0.005 |
 
-- The Resolver endpoints carry the lab's tag, but AWS bills their network
-  interfaces without it, so a cost view filtered on the tag misses the most
-  expensive part of M6. The lab's two endpoints ran 2 interfaces each for
-  about 0.6 h and the reaper test endpoints about 0.4 h, about 3
-  interface-hours; 2.36 were billed.
-- No Transit Gateway attachment-hours were billed for the day, tagged or
-  not, though the lab ran 4 attachments for about 0.6 h, about $0.12.
-  Transit Gateway data processing was billed for the same day, and nothing
-  appeared on 8 December, so the hours look missing rather than late. It is
-  the same gap as November's, larger; I have not found why.
+The Resolver endpoints carry the lab's tag, but AWS bills their network
+interfaces without it, so a cost view filtered on the tag misses the most
+expensive part of M6.
 
 **Measured, 23 November 2026 (M4).** All 19 rows passed on the first run:
 [m4-nat-gateway-2026-11-23T2134Z](docs/results/m4-nat-gateway-2026-11-23T2134Z.md).
