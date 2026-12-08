@@ -68,7 +68,7 @@ bill was checked.
 | M3 | Site-to-site VPN with BGP, tunnel failover measurement | 0.5 h | ~$0.18 | done; $0.28 billed for M2 and M3 together |
 | M4 | PrivateLink across overlapping CIDRs, flow logs with Athena, Reachability Analyzer | 0.5 h | ~$0.50 | done; $0.20 billed |
 | M5 | End-to-end session, safety net test, cost from the bill, write-up | 1.1 h, 2 resources 1.8 h | ~$0.70 | done; $0.55 billed; reaper missed 2, fixed |
-| M6 | Hybrid DNS with Route 53 Resolver endpoints | 0.6 h, test endpoints 0.4 h | ~$0.70 | done; reaper fixed for Resolver endpoints; not checked against the bill |
+| M6 | Hybrid DNS with Route 53 Resolver endpoints | 0.6 h, test endpoints 0.4 h | ~$0.70 | done; $0.55 billed, $0.30 of it untagged Resolver; reaper fixed for Resolver endpoints |
 
 ## The connectivity matrix
 
@@ -202,6 +202,34 @@ Against the two discrepancies:
 - Also untagged that day: $0.20 for 20 Cost Explorer API requests, at $0.01
   each. They were the bill checks, not the lab, so they are left out of the
   lab's figure; the checks now use as few queries as possible.
+
+**Billed, 7 December 2026 (M6).** Cost Explorer, queried on 8 December at
+17:33 UTC and still marked estimated, shows **$0.554** for the session
+before credits, $0.00 after them, against an estimate of about $0.70. More
+than half of it is not under the lab's tag:
+
+| Usage | Tag | Quantity | Cost |
+|---|---|---|---|
+| Resolver endpoint network interfaces | none | 2.36 h | $0.295 |
+| NAT Gateway hours | lab | 2 h | $0.096 |
+| VPN connection hours | lab | 1 h | $0.050 |
+| VPC endpoint hours | lab | 4 h | $0.044 |
+| t4g.micro instance hours | lab | 3.04 h | $0.028 |
+| Load balancer hours | lab | 1 h | $0.025 |
+| Public IPv4 addresses | lab | 1.56 h | $0.008 |
+| Public IPv4 addresses | none | 0.51 h | $0.003 |
+| EBS, S3 requests, Athena | lab | | $0.005 |
+
+- The Resolver endpoints carry the lab's tag, but AWS bills their network
+  interfaces without it, so a cost view filtered on the tag misses the most
+  expensive part of M6. The lab's two endpoints ran 2 interfaces each for
+  about 0.6 h and the reaper test endpoints about 0.4 h, about 3
+  interface-hours; 2.36 were billed.
+- No Transit Gateway attachment-hours were billed for the day, tagged or
+  not, though the lab ran 4 attachments for about 0.6 h, about $0.12.
+  Transit Gateway data processing was billed for the same day, and nothing
+  appeared on 8 December, so the hours look missing rather than late. It is
+  the same gap as November's, larger; I have not found why.
 
 **Measured, 23 November 2026 (M4).** All 19 rows passed on the first run:
 [m4-nat-gateway-2026-11-23T2134Z](docs/results/m4-nat-gateway-2026-11-23T2134Z.md).
@@ -529,7 +557,8 @@ last VPC endpoint finishing its own deletion 45 s after the run. Afterwards
   15:50 flow-log evidence; 16:02 failover; 16:09:16 destroy complete, 323
   resources, nothing billable left, no Resolver endpoint or hosted zone.
 - The lab was up 0.6 h and the test endpoints 0.4 h. The estimate is about
-  $0.70, $0.35 of it the Resolver endpoints; not checked against the bill.
+  $0.70, $0.35 of it the Resolver endpoints; $0.554 was billed (see the
+  connectivity matrix section).
 
 ```
 $ bash scripts/lab.sh status
