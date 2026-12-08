@@ -178,17 +178,20 @@ rather than passing as a deny.
 | M5, 24 Nov | 1.1 h, two resources 1.8 h | ~$0.70 | $0.549 |
 | November | | ~$2.04 | $1.033 |
 | Reaper rerun, 6 Dec | 1.2 h | ~$0.60 | $0.671 |
-| M6, 7 Dec | 0.6 h, test endpoints 0.4 h | ~$0.70 | not checked |
+| M6, 7 Dec | 0.6 h, test endpoints 0.4 h | ~$0.70 | $0.554 |
 
 All of it was covered by AWS credits. Every November session came in at
 half the estimate or less; the 6 December reaper test came in about 12%
 over, most of it the Transit Gateway, NAT and VPN hours that ran until the
-reaper's run ended. I did not check M6 against the bill.
+reaper's run ended. M6 came in under, at $0.554, but $0.295 of it was the
+Resolver endpoints' network interfaces, which AWS bills without the lab's
+tag: a cost view filtered on the tag would have shown $0.256.
 
 Two things in the bill still do not add up. Transit Gateway
 attachment-hours were about half or less of what the attachments that ran
 suggest on November's three lab days; on 6 December they were 4 against
-about 4.8, closer but still under. And public IPv4 time is billed without
+about 4.8, and on 7 December none were billed at all, though the
+Transit Gateway's data processing was. And public IPv4 time is billed without
 the lab's tag, though the lab's only public addresses are two tagged
 Elastic IPs: 1.17 h on 6 December, about one address for the VPN
 connection's lifetime. The VPN connection's own outside addresses are the
