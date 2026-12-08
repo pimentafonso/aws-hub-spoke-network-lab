@@ -57,7 +57,8 @@ always-on account root exists; the lab is deployed for one session at a time.
 ## Milestones
 
 Each milestone is one session. Costs are estimates from the AWS Price List
-(eu-west-1, November 2026) and will be replaced by billed figures.
+(eu-west-1, November 2026); the status gives the billed figure where the
+bill was checked.
 
 | | Milestone | Deployed | Estimate | Status |
 |---|---|---|---|---|
@@ -67,7 +68,7 @@ Each milestone is one session. Costs are estimates from the AWS Price List
 | M3 | Site-to-site VPN with BGP, tunnel failover measurement | 0.5 h | ~$0.18 | done; $0.28 billed for M2 and M3 together |
 | M4 | PrivateLink across overlapping CIDRs, flow logs with Athena, Reachability Analyzer | 0.5 h | ~$0.50 | done; $0.20 billed |
 | M5 | End-to-end session, safety net test, cost from the bill, write-up | 1.1 h, 2 resources 1.8 h | ~$0.70 | done; $0.55 billed; reaper missed 2, fixed |
-| M6 | Hybrid DNS with Route 53 Resolver endpoints | 0.6 h, test endpoints 0.4 h | ~$0.70 | done; reaper fixed for Resolver endpoints; billed figure to follow |
+| M6 | Hybrid DNS with Route 53 Resolver endpoints | 0.6 h, test endpoints 0.4 h | ~$0.70 | done; reaper fixed for Resolver endpoints; not checked against the bill |
 
 ## The connectivity matrix
 
@@ -166,14 +167,41 @@ Neither discrepancy went away in the final bill:
 
 - Transit Gateway attachment-hours: 1, 2 and 4 on the three lab days, about
   half or less of what the attachments that ran would suggest. The untagged
-  view adds none. On 6 December the lab ran 3 VPC attachments and 1 VPN
-  attachment from 00:49 UTC, which that day's bill can be checked against.
+  view adds none.
 - Public IPv4 time without the lab's tag: 0.58 h, 0.30 h and 1.04 h. While
   the lab was up on 6 December, its only public IPv4 addresses were two
   tagged Elastic IPs (the NAT Gateway's and the VPN router's), so the
-  untagged time is not an address the lab allocates. The likeliest source is
-  the VPN connection's own two outside addresses, which AWS bills as public
-  IPv4; not yet confirmed.
+  untagged time is not an address the lab allocates.
+
+**Billed, 6 December 2026 (the full-lab reaper test).** Cost Explorer,
+queried on 8 December and still marked estimated, shows **$0.671** for the
+lab's tag before credits and $0.00 after them, against an estimate of about
+$0.60: the first session over its estimate, by about 12%. The lab ran from
+the first apply at 00:49 UTC until the reaper's run ended at 02:03.
+
+| Usage | Quantity | Cost |
+|---|---|---|
+| Transit Gateway attachment hours | 4 h | $0.200 |
+| NAT Gateway hours | 3 h | $0.144 |
+| VPN connection hours | 2 h | $0.100 |
+| VPC endpoint hours | 8 h | $0.088 |
+| t4g.micro instance hours | 6.91 h | $0.064 |
+| Load balancer hours | 2 h | $0.050 |
+| Public IPv4 addresses | 3.35 h | $0.017 |
+| EBS, S3 requests | | $0.008 |
+
+Against the two discrepancies:
+
+- Transit Gateway: 4 attachment-hours for 4 attachments (3 VPC, 1 VPN) that
+  ran about 1.2 h each, so about 4.8 expected. Closer than November, still
+  a little under.
+- Public IPv4 without the lab's tag: 1.17 h ($0.006) again. That is about
+  one address for the VPN connection's 1.2 h, not two, so the VPN
+  connection's two outside addresses explain it only if AWS bills one of
+  them, or each for part of the time. Still not confirmed.
+- Also untagged that day: $0.20 for 20 Cost Explorer API requests, at $0.01
+  each. They were the bill checks, not the lab, so they are left out of the
+  lab's figure; the checks now use as few queries as possible.
 
 **Measured, 23 November 2026 (M4).** All 19 rows passed on the first run:
 [m4-nat-gateway-2026-11-23T2134Z](docs/results/m4-nat-gateway-2026-11-23T2134Z.md).
@@ -287,8 +315,8 @@ analyzer reports a blackhole match with the same code as a missing route.
   Reachability Analyzer path or analysis, flow log bucket, Glue database,
   Athena workgroup or VPN key parameter.
 - The lab was up from 21:22 to 21:50 UTC. The estimate is about $0.50,
-  $0.30 of it the analyses; the billed figure follows when Cost Explorer has
-  it.
+  $0.30 of it the analyses; $0.203 was billed (see the connectivity matrix
+  section).
 
 **Flow logs, 24 November 2026 (M5).** 15 of 15 rows confirmed again, with
 every row's evidence in Athena 4.5 minutes after the probes ended:
@@ -491,8 +519,7 @@ last VPC endpoint finishing its own deletion 45 s after the run. Afterwards
   boto3 now use the profile directly and refresh it themselves
   (`botocore[crt]`), and nothing exports credentials.
 - The lab was up from 00:10 to 01:18 UTC, and the NLB and Elastic IP until
-  about 02:00. The estimate is about $0.70; the billed figure follows when
-  Cost Explorer has the day.
+  about 02:00. The estimate is about $0.70; $0.549 was billed.
 
 **Session, 7 December 2026 (M6).**
 
@@ -502,8 +529,7 @@ last VPC endpoint finishing its own deletion 45 s after the run. Afterwards
   15:50 flow-log evidence; 16:02 failover; 16:09:16 destroy complete, 323
   resources, nothing billable left, no Resolver endpoint or hosted zone.
 - The lab was up 0.6 h and the test endpoints 0.4 h. The estimate is about
-  $0.70, $0.35 of it the Resolver endpoints; the billed figure follows when
-  Cost Explorer has the day.
+  $0.70, $0.35 of it the Resolver endpoints; not checked against the bill.
 
 ```
 $ bash scripts/lab.sh status

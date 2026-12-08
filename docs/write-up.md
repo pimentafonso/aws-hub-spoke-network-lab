@@ -177,18 +177,26 @@ rather than passing as a deny.
 | M4, 23 Nov | 0.5 h | ~$0.50 | $0.203 |
 | M5, 24 Nov | 1.1 h, two resources 1.8 h | ~$0.70 | $0.549 |
 | November | | ~$2.04 | $1.033 |
-| Reaper rerun, 6 Dec | 1.3 h | ~$0.60 | not in yet |
-| M6, 7 Dec | 0.6 h, test endpoints 0.4 h | ~$0.70 | not in yet |
+| Reaper rerun, 6 Dec | 1.2 h | ~$0.60 | $0.671 |
+| M6, 7 Dec | 0.6 h, test endpoints 0.4 h | ~$0.70 | not checked |
 
-All of it was covered by AWS credits, and every session came in at half
-the estimate or less. November's final bill still has two things that do
-not add up. Transit Gateway attachment-hours are about half or less of what
-the attachments that ran suggest, on all three lab days. And some public
-IPv4 time is billed without the lab's tag, though the lab's only public
-addresses are two tagged Elastic IPs; the VPN connection's own outside
-addresses are the likeliest source. The 6 December session's bill is the
-next check. Cost Explorer's finest free granularity is a day,
-so each session runs on its own UTC day to be billed on its own.
+All of it was covered by AWS credits. Every November session came in at
+half the estimate or less; the 6 December reaper test came in about 12%
+over, most of it the Transit Gateway, NAT and VPN hours that ran until the
+reaper's run ended. I did not check M6 against the bill.
+
+Two things in the bill still do not add up. Transit Gateway
+attachment-hours were about half or less of what the attachments that ran
+suggest on November's three lab days; on 6 December they were 4 against
+about 4.8, closer but still under. And public IPv4 time is billed without
+the lab's tag, though the lab's only public addresses are two tagged
+Elastic IPs: 1.17 h on 6 December, about one address for the VPN
+connection's lifetime. The VPN connection's own outside addresses are the
+likeliest source, but there are two of them, so it is not confirmed.
+Querying the bill costs too: Cost Explorer's API charges $0.01 a request,
+and 20 of them added $0.20 on 6 December, outside the lab's tag. Its
+finest free granularity is a day, so each session runs on its own UTC day
+to be billed on its own.
 
 ## Notes
 
