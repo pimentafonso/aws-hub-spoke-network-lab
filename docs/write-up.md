@@ -187,15 +187,6 @@ reaper's run ended. M6 came in under, at $0.554, but $0.295 of it was the
 Resolver endpoints' network interfaces, which AWS bills without the lab's
 tag: a cost view filtered on the tag would have shown $0.256.
 
-Two things in the bill still do not add up. Transit Gateway
-attachment-hours were about half or less of what the attachments that ran
-suggest on November's three lab days; on 6 December they were 4 against
-about 4.8, and on 7 December none were billed at all, though the
-Transit Gateway's data processing was. And public IPv4 time is billed without
-the lab's tag, though the lab's only public addresses are two tagged
-Elastic IPs: 1.17 h on 6 December, about one address for the VPN
-connection's lifetime. The VPN connection's own outside addresses are the
-likeliest source, but there are two of them, so it is not confirmed.
 Querying the bill costs too: Cost Explorer's API charges $0.01 a request,
 and 20 of them added $0.20 on 6 December, outside the lab's tag. Its
 finest free granularity is a day, so each session runs on its own UTC day
